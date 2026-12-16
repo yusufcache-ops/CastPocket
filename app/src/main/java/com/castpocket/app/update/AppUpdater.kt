@@ -76,7 +76,13 @@ object AppUpdater {
                 if (body.isNotEmpty()) parts += code to "0.1.$code\n$body"
             }
             if (parts.isEmpty()) return null
-            return parts.sortedByDescending { it.first }.joinToString("\n\n") { it.second }
+            // Aynı madde birden çok sürümde geçtiyse bir kez göster (en yeni sürümde).
+            val seen = HashSet<String>()
+            return parts.sortedByDescending { it.first }.mapNotNull { (_, text) ->
+                val lines = text.lines()
+                val kept = listOf(lines.first()) + lines.drop(1).filter { it.isBlank() || seen.add(it.trim()) }
+                if (kept.size > 1) kept.joinToString("\n") else null
+            }.joinToString("\n\n").ifEmpty { null }
         } finally {
             conn.disconnect()
         }

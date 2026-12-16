@@ -334,14 +334,6 @@ class StreamService : Service(), ConnectChecker {
         val animate = sc.fade && prevScene != null && prevScene != sceneKey
         cardFilter = null
         cardBitmap = null
-        // Görüntü filtresi önce: bindirmeler (yazı, logo, kart) filtreden etkilenmez.
-        when (sc.filter) {
-            1 -> gl.addFilter(com.pedro.encoder.input.gl.render.filters.GreyScaleFilterRender())
-            2 -> gl.addFilter(com.pedro.encoder.input.gl.render.filters.SepiaFilterRender())
-            3 -> gl.addFilter(com.pedro.encoder.input.gl.render.filters.SaturationFilterRender().apply { setSaturation(0.5f) })
-            4 -> gl.addFilter(com.pedro.encoder.input.gl.render.filters.SharpnessFilterRender())
-            else -> Unit
-        }
         bannerFilter = null
         if (sc.bannerOn && sc.bannerText.isNotBlank()) {
             val bmp = OverlayArt.banner(this, sc.bannerText.trim(), streamW, streamH)
