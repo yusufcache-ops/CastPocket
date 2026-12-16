@@ -27,6 +27,11 @@ import com.pedro.encoder.input.sources.audio.MixAudioSource
 import com.pedro.encoder.input.sources.video.ScreenSource
 import com.pedro.library.generic.GenericStream
 import com.pedro.library.util.BitrateAdapter
+import com.pedro.encoder.input.audio.CustomAudioEffect
+import com.pedro.encoder.input.gl.render.filters.`object`.ImageObjectFilterRender
+import android.os.SystemClock
+import kotlin.math.log10
+import kotlin.math.sqrt
 
 /** Yayının o anki durumu (arayüz bunu gösterir). */
 sealed class StreamState {
@@ -54,6 +59,17 @@ class StreamService : Service(), ConnectChecker {
         var state: StreamState = StreamState.Idle
             private set
         var listener: ((StreamState) -> Unit)? = null
+        /** Canlı ses seviyesi 0..100 (ses mikseri ekranı dinler). */
+        var levelListener: ((Int) -> Unit)? = null
+        private var instance: StreamService? = null
+
+        /** Yayın sırasında sahneyi / bindirmeleri günceller. */
+        fun applyScene(context: Context) { main.post { instance?.applyOverlays(SceneSettings.load(context)) } }
+
+        /** Yayın sırasında ses seviyelerini ve susturmayı günceller. */
+        fun applyAudio(context: Context) {
+            main.post { instance?.applyAudioLevels(StreamSettings.load(context), SceneSettings.load(context)) }
+        }
 
         private fun publish(s: StreamState) = main.post {
             state = s
@@ -75,6 +91,15 @@ class StreamService : Service(), ConnectChecker {
     private var stream: GenericStream? = null
     private var projection: MediaProjection? = null
     private var adapter: BitrateAdapter? = null
+    private var audioSource: AudioSource? = null
+    private var streamW = 0
+    private var streamH = 0
+    private var lastLevelAt = 0L
+
+    override fun onCreate() {
+        super.onCreate()
+        instance = this
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -122,12 +147,38 @@ class StreamService : Service(), ConnectChecker {
         projection = mp
 
         val audio: AudioSource = when (audioMode) {
-            AudioMode.MIC -> MicrophoneSource().apply { microphoneVolume = s.micVolume / 100f }
+            AudioMode.MIC -> MicrophoneSource()
             AudioMode.INTERNAL -> InternalAudioSource(mp)
-            AudioMode.MIX -> MixAudioSource(mp).apply {
-                microphoneVolume = s.micVolume / 100f
-                internalVolume = s.internalVolume / 100f
+            AudioMode.MIX -> MixAudioSource(mp)
+        }
+        audioSource = audio
+        // Ses seviyesini ölçmek için PCM verisine bakan efekt (sesi değiştirmez).
+        val meter = object : CustomAudioEffect() {
+            override fun process(pcmBuffer: ByteArray): ByteArray {
+                val now = SystemClock.elapsedRealtime()
+                if (now - lastLevelAt >= 100 && levelListener != null) {
+                    lastLevelAt = now
+                    var sum = 0.0
+                    var n = 0
+                    var i = 0
+                    while (i + 1 < pcmBuffer.size) {
+                        val v = ((pcmBuffer[i + 1].toInt() shl 8) or (pcmBuffer[i].toInt() and 0xFF)).toShort().toDouble()
+                        sum += v * v; n++; i += 2
+                    }
+                    if (n > 0) {
+                        val rms = sqrt(sum / n)
+                        val db = if (rms > 0) 20 * log10(rms / Short.MAX_VALUE) else -60.0
+                        val level = ((db + 60) / 60 * 100).toInt().coerceIn(0, 100)
+                        main.post { levelListener?.invoke(level) }
+                    }
+                }
+                return pcmBuffer
             }
+        }
+        when (audio) {
+            is MicrophoneSource -> audio.setAudioEffect(meter)
+            is InternalAudioSource -> audio.setAudioEffect(meter)
+            is MixAudioSource -> audio.setAudioEffect(meter)
         }
         val gs = GenericStream(applicationContext, this, ScreenSource(applicationContext, mp), audio)
         // Ekran değişmese de sabit kare hızı gönder (platformlar bunu ister).
@@ -145,9 +196,59 @@ class StreamService : Service(), ConnectChecker {
             adapter = BitrateAdapter { gs.setVideoBitrateOnFly(it) }.apply { setMaxBitrate(videoBps) }
         }
         if (s.autoReconnect) gs.getStreamClient().setReTries(s.reconnectTries)
+        streamW = if (s.portrait) s.resolution else s.longSide
+        streamH = if (s.portrait) s.longSide else s.resolution
         stream = gs
+        val sc = SceneSettings.load(this)
+        applyAudioLevels(s, sc)
+        applyOverlays(sc)
         publish(StreamState.Connecting)
         gs.startStream(s.endpoint())
+    }
+
+    // --- Sahneler ve bindirmeler ---
+
+    private var cardFilter: ImageObjectFilterRender? = null
+    private var bannerFilter: ImageObjectFilterRender? = null
+
+    private fun applyOverlays(sc: SceneSettings) {
+        val gs = stream ?: return
+        if (streamW == 0 || streamH == 0) return
+        val gl = gs.getGlInterface()
+        gl.clearFilters()
+        cardFilter = null
+        bannerFilter = null
+        if (sc.bannerOn && sc.bannerText.isNotBlank()) {
+            val bmp = OverlayArt.banner(this, sc.bannerText.trim(), streamW, streamH)
+            bannerFilter = ImageObjectFilterRender().also { f ->
+                gl.addFilter(f)
+                f.setImage(bmp)
+                f.setScale(bmp.width * 100f / streamW, bmp.height * 100f / streamH)
+                f.setPosition(3f, 3f)
+            }
+        }
+        if (sc.scene != Scene.SCREEN) {
+            val text = if (sc.scene == Scene.BRB) sc.brbText else sc.endText
+            val accent = if (sc.scene == Scene.BRB) 0xFFE11D48.toInt() else 0xFF34D399.toInt()
+            val bmp = OverlayArt.card(this, text, streamW, streamH, accent)
+            cardFilter = ImageObjectFilterRender().also { f ->
+                gl.addFilter(f)
+                f.setImage(bmp)
+                f.setScale(100f, 100f)
+                f.setPosition(0f, 0f)
+            }
+        }
+    }
+
+    private fun applyAudioLevels(s: StreamSettings, sc: SceneSettings) {
+        val mic = if (sc.micMuted) 0f else s.micVolume / 100f
+        val internal = if (sc.internalMuted) 0f else s.internalVolume / 100f
+        when (val a = audioSource) {
+            is MicrophoneSource -> a.microphoneVolume = mic
+            is InternalAudioSource -> a.internalVolume = internal
+            is MixAudioSource -> { a.microphoneVolume = mic; a.internalVolume = internal }
+            else -> Unit
+        }
     }
 
     private fun stopEverything(keepError: Boolean = false) {
@@ -164,6 +265,7 @@ class StreamService : Service(), ConnectChecker {
     }
 
     override fun onDestroy() {
+        if (instance === this) instance = null
         stream?.let { if (it.isStreaming) it.stopStream(); it.release() }
         projection?.stop()
         super.onDestroy()

@@ -63,9 +63,9 @@ class MainActivity : AppCompatActivity() {
         binding.platformChip.setOnClickListener { openSettings() }
         binding.navHome.isSelected = true
         binding.navHome.setOnClickListener { binding.scroll.smoothScrollTo(0, 0) }
-        val soon = { Toast.makeText(this, R.string.coming_soon, Toast.LENGTH_SHORT).show() }
-        binding.navScenes.setOnClickListener { soon() }
-        binding.navAudio.setOnClickListener { soon() }
+        val openScenes = { startActivity(Intent(this, ScenesActivity::class.java)) }
+        binding.navScenes.setOnClickListener { openScenes() }
+        binding.navAudio.setOnClickListener { openScenes() }
         binding.updateButton.setOnClickListener { startUpdate() }
         binding.streamButton.setOnClickListener { toggleStream() }
         binding.navLive.setOnClickListener { toggleStream() }

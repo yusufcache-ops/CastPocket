@@ -1,0 +1,202 @@
+package com.castpocket.app
+
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import com.castpocket.app.databinding.ActivityScenesBinding
+import com.castpocket.app.stream.AudioMode
+import com.castpocket.app.stream.Scene
+import com.castpocket.app.stream.SceneSettings
+import com.castpocket.app.stream.StreamService
+import com.castpocket.app.stream.StreamSettings
+import com.castpocket.app.stream.StreamState
+
+/** "Sahne ve Ses": sahne geçişi, yazı bandı, susturma ve ses mikseri. Yayın sırasında anında uygulanır. */
+class ScenesActivity : FormActivity() {
+
+    private lateinit var binding: ActivityScenesBinding
+    private var sc = SceneSettings()
+    private var st = StreamSettings()
+    private var meter: ProgressBar? = null
+    private var meterLabel: TextView? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityScenesBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applyInsets(binding.root, binding.content)
+        binding.backButton.setOnClickListener { finish() }
+        sc = SceneSettings.load(this)
+        st = StreamSettings.load(this)
+        build()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        StreamService.levelListener = { lvl ->
+            meter?.progress = lvl
+            meterLabel?.text = "${(lvl * 60 / 100) - 60} dB"
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        StreamService.levelListener = null
+        sc.save(this)
+        st.save(this)
+    }
+
+    private fun updateScene(n: SceneSettings, overlays: Boolean = true) {
+        sc = n
+        sc.save(this)
+        if (overlays) StreamService.applyScene(this) else StreamService.applyAudio(this)
+    }
+
+    private fun updateStream(n: StreamSettings) {
+        st = n
+        st.save(this)
+        StreamService.applyAudio(this)
+    }
+
+    private fun build() {
+        val root = binding.sections
+        root.removeAllViews()
+
+        // Sahneler (2x2 ızgara)
+        val scenes = section(root, R.string.sec_scenes)
+        val items = listOf(
+            Triple(Scene.SCREEN, R.string.scene_screen, intArrayOf(0xFF0F172A.toInt(), 0xFF6D4AFF.toInt())),
+            Triple(Scene.BRB, R.string.scene_brb, intArrayOf(0xFFE11D48.toInt(), 0xFFFBBF24.toInt())),
+            Triple(Scene.END, R.string.scene_end, intArrayOf(0xFF0F0F1C.toInt(), 0xFF34D399.toInt()))
+        )
+        var row: LinearLayout? = null
+        items.forEachIndexed { i, (scene, name, colors) ->
+            if (i % 2 == 0) {
+                row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                scenes.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    if (i > 0) topMargin = dp(10)
+                })
+            }
+            row!!.addView(sceneCard(scene, name, colors), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                if (i % 2 == 0) marginEnd = dp(10)
+            })
+        }
+        if (items.size % 2 == 1) row!!.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        label(scenes, R.string.scene_live_hint).setTextColor(ContextCompat.getColor(this, R.color.cp_text_muted))
+        label(scenes, R.string.label_brb_text)
+        input(scenes, sc.brbText, R.string.scene_brb, InputType.TYPE_CLASS_TEXT) { updateScene(sc.copy(brbText = it), overlays = false) }
+        label(scenes, R.string.label_end_text)
+        input(scenes, sc.endText, R.string.scene_end, InputType.TYPE_CLASS_TEXT) { updateScene(sc.copy(endText = it), overlays = false) }
+
+        // Kaynaklar
+        val src = section(root, R.string.sec_sources)
+        toggle(src, R.string.label_banner, sc.bannerOn, top = false) { updateScene(sc.copy(bannerOn = it)) }
+        input(src, sc.bannerText, R.string.hint_banner, InputType.TYPE_CLASS_TEXT) { updateScene(sc.copy(bannerText = it), overlays = false) }
+        if (st.audio != AudioMode.INTERNAL) {
+            sourceRow(src, R.string.source_mic, 0xFF34D399.toInt(), sc.micMuted) { updateScene(sc.copy(micMuted = it), overlays = false) }
+        }
+        if (st.audio != AudioMode.MIC) {
+            sourceRow(src, R.string.source_internal, 0xFF22D3EE.toInt(), sc.internalMuted) { updateScene(sc.copy(internalMuted = it), overlays = false) }
+        }
+
+        // Ses mikseri
+        val mix = section(root, R.string.sec_mixer)
+        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        head.addView(TextView(this).apply {
+            setText(R.string.level_live); setTextColor(ContextCompat.getColor(context, R.color.cp_text)); textSize = 13f
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        meterLabel = TextView(this).apply {
+            setTextColor(ContextCompat.getColor(context, R.color.cp_text_secondary)); textSize = 13f
+            typeface = resources.getFont(R.font.jetbrains_mono)
+        }
+        head.addView(meterLabel)
+        mix.addView(head)
+        meter = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progressDrawable = ContextCompat.getDrawable(context, R.drawable.meter_level)
+        }
+        mix.addView(meter, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8)).apply { topMargin = dp(8) })
+        if (StreamService.state !is StreamState.Live) {
+            label(mix, R.string.level_idle).setTextColor(ContextCompat.getColor(this, R.color.cp_text_muted))
+        }
+        if (st.audio != AudioMode.INTERNAL) {
+            val l = label(mix, 0); l.text = getString(R.string.label_mic_volume, st.micVolume)
+            slider(mix, 20, st.micVolume / 10) { v -> l.text = getString(R.string.label_mic_volume, v * 10); updateStream(st.copy(micVolume = v * 10)) }
+        }
+        if (st.audio != AudioMode.MIC) {
+            val l = label(mix, 0); l.text = getString(R.string.label_internal_volume, st.internalVolume)
+            slider(mix, 20, st.internalVolume / 10) { v -> l.text = getString(R.string.label_internal_volume, v * 10); updateStream(st.copy(internalVolume = v * 10)) }
+        }
+    }
+
+    private fun sceneCard(scene: Scene, name: Int, colors: IntArray): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_scene_card)
+            setPadding(dp(8), dp(8), dp(8), dp(10))
+            isSelected = sc.scene == scene
+            isClickable = true
+            contentDescription = getString(name)
+            setOnClickListener {
+                updateScene(sc.copy(scene = scene))
+                build()
+            }
+        }
+        card.addView(View(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, colors).apply { cornerRadius = dp(12).toFloat() }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(60)))
+        card.addView(TextView(this).apply {
+            setText(name)
+            setTextColor(ContextCompat.getColor(context, R.color.cp_text))
+            textSize = 14f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(dp(4), dp(8), 0, 0)
+        })
+        return card
+    }
+
+    /** Tasarımdaki kaynak satırı: renkli nokta, ad, tür, susturma butonu. */
+    private fun sourceRow(parent: LinearLayout, name: Int, dot: Int, muted: Boolean, onMute: (Boolean) -> Unit) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.bg_input)
+            setPadding(dp(14), 0, dp(6), 0)
+        }
+        row.addView(View(this).apply {
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(dot) }
+        }, LinearLayout.LayoutParams(dp(8), dp(8)))
+        row.addView(TextView(this).apply {
+            setText(name); setTextColor(ContextCompat.getColor(context, R.color.cp_text)); textSize = 15f
+            setPadding(dp(12), 0, 0, 0)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(TextView(this).apply {
+            setText(R.string.kind_audio); setTextColor(ContextCompat.getColor(context, R.color.cp_text_muted)); textSize = 12f
+            typeface = resources.getFont(R.font.jetbrains_mono)
+            setPadding(0, 0, dp(10), 0)
+        })
+        var isMuted = muted
+        val btn = ImageButton(this).apply {
+            setBackgroundResource(R.drawable.bg_glass_button)
+            contentDescription = getString(R.string.mute)
+            setImageResource(if (isMuted) R.drawable.ic_volume_off else R.drawable.ic_volume)
+            imageTintList = ContextCompat.getColorStateList(context, if (isMuted) R.color.cp_live_red else R.color.cp_text)
+            setOnClickListener {
+                isMuted = !isMuted
+                setImageResource(if (isMuted) R.drawable.ic_volume_off else R.drawable.ic_volume)
+                imageTintList = ContextCompat.getColorStateList(context, if (isMuted) R.color.cp_live_red else R.color.cp_text)
+                onMute(isMuted)
+            }
+        }
+        row.addView(btn, LinearLayout.LayoutParams(dp(40), dp(40)))
+        parent.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)).apply { topMargin = dp(8) })
+    }
+}

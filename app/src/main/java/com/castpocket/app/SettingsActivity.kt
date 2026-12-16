@@ -21,6 +21,7 @@ import com.castpocket.app.databinding.ActivitySettingsBinding
 import com.castpocket.app.stream.AudioMode
 import com.castpocket.app.stream.Platform
 import com.castpocket.app.stream.StreamSettings
+import com.castpocket.app.stream.StreamService
 import com.castpocket.app.update.UpdateManager
 import com.castpocket.app.update.UpdateState
 
@@ -28,7 +29,7 @@ import com.castpocket.app.update.UpdateState
  * Tüm ayarlar: bağlantı, görüntü, ses ve uygulama.
  * Ekran kodla kurulur; her değişiklik anında kaydedilir.
  */
-class SettingsActivity : AppCompatActivity() {
+class SettingsActivity : FormActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
     private var s = StreamSettings()
@@ -57,6 +58,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun update(n: StreamSettings) {
         s = n
         s.save(this)
+        StreamService.applyAudio(this) // yayın sürüyorsa ses seviyeleri anında değişir
     }
 
     // --- Ekranı kur ---
@@ -216,114 +218,6 @@ class SettingsActivity : AppCompatActivity() {
             return
         }
         UpdateManager.install(this)
-    }
-
-    // --- Küçük yardımcılar (tema renkleriyle) ---
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
-    private fun section(parent: LinearLayout, title: Int): LinearLayout {
-        parent.addView(TextView(this).apply {
-            setText(title)
-            setTextColor(ContextCompat.getColor(context, R.color.cp_aurora_light))
-            textSize = 13f
-            typeface = resources.getFont(R.font.jetbrains_mono)
-            isAllCaps = true
-            letterSpacing = 0.12f
-            setPadding(dp(4), dp(24), 0, dp(10))
-        })
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_glass_card)
-            setPadding(dp(16), dp(16), dp(16), dp(16))
-        }
-        parent.addView(card)
-        return card
-    }
-
-    private fun label(parent: LinearLayout, text: Int, top: Boolean = true): TextView {
-        val t = TextView(this).apply {
-            if (text != 0) setText(text)
-            setTextColor(ContextCompat.getColor(context, R.color.cp_text_secondary))
-            textSize = 13f
-        }
-        parent.addView(t, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = if (top) dp(16) else 0
-            bottomMargin = dp(8)
-        })
-        return t
-    }
-
-    private fun chips(parent: LinearLayout, items: List<String>, selected: Int, onPick: (Int) -> Unit) {
-        val group = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
-        items.forEachIndexed { i, text ->
-            val rb = RadioButton(this).apply {
-                id = View.generateViewId()
-                this.text = text
-                buttonDrawable = null
-                setBackgroundResource(R.drawable.bg_chip)
-                gravity = Gravity.CENTER
-                setTextColor(ContextCompat.getColor(context, R.color.cp_text))
-                textSize = 13f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                isChecked = i == selected
-                setOnClickListener { onPick(i) }
-            }
-            group.addView(rb, RadioGroup.LayoutParams(0, dp(44), 1f).apply {
-                if (i < items.size - 1) marginEnd = dp(6)
-            })
-        }
-        parent.addView(group)
-    }
-
-    private fun input(parent: LinearLayout, value: String, hint: Int, type: Int, onChange: (String) -> Unit): EditText {
-        val e = EditText(this).apply {
-            setText(value)
-            setHint(hint)
-            inputType = type
-            isSingleLine = true
-            setBackgroundResource(R.drawable.bg_input)
-            setPadding(dp(14), 0, dp(14), 0)
-            setTextColor(ContextCompat.getColor(context, R.color.cp_text))
-            setHintTextColor(ContextCompat.getColor(context, R.color.cp_text_muted))
-            textSize = 15f
-            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-            addTextChangedListener(object : android.text.TextWatcher {
-                override fun beforeTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
-                override fun onTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
-                override fun afterTextChanged(t: android.text.Editable?) { onChange(t?.toString() ?: "") }
-            })
-        }
-        parent.addView(e, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
-        return e
-    }
-
-    private fun toggle(parent: LinearLayout, text: Int, value: Boolean, top: Boolean = true, onChange: (Boolean) -> Unit) {
-        val sw = SwitchCompat(this).apply {
-            setText(text)
-            isChecked = value
-            setTextColor(ContextCompat.getColor(context, R.color.cp_text))
-            textSize = 15f
-            minHeight = dp(48)
-            setOnCheckedChangeListener { _, c -> onChange(c) }
-        }
-        parent.addView(sw, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = if (top) dp(8) else 0
-        })
-    }
-
-    private fun slider(parent: LinearLayout, max: Int, value: Int, onChange: (Int) -> Unit): SeekBar {
-        val sb = SeekBar(this).apply {
-            this.max = max
-            progress = value.coerceIn(0, max)
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(b: SeekBar?, p: Int, fromUser: Boolean) { if (fromUser) onChange(p) }
-                override fun onStartTrackingTouch(b: SeekBar?) {}
-                override fun onStopTrackingTouch(b: SeekBar?) {}
-            })
-        }
-        parent.addView(sb, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(36)))
-        return sb
     }
 
     private companion object {

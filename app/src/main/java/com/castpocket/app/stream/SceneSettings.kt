@@ -1,0 +1,46 @@
+package com.castpocket.app.stream
+
+import android.content.Context
+
+enum class Scene { SCREEN, BRB, END }
+
+/** Sahne ve ses mikseri ayarları (yayın sırasında da değiştirilebilir). */
+data class SceneSettings(
+    val scene: Scene = Scene.SCREEN,
+    val brbText: String = "Birazdan dönüyoruz",
+    val endText: String = "İzlediğin için teşekkürler!",
+    val bannerOn: Boolean = false,
+    val bannerText: String = "",
+    val micMuted: Boolean = false,
+    val internalMuted: Boolean = false
+) {
+    fun save(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("scene", scene.name)
+            .putString("brb_text", brbText)
+            .putString("end_text", endText)
+            .putBoolean("banner_on", bannerOn)
+            .putString("banner_text", bannerText)
+            .putBoolean("mic_muted", micMuted)
+            .putBoolean("internal_muted", internalMuted)
+            .apply()
+    }
+
+    companion object {
+        private const val PREFS = "scene"
+
+        fun load(context: Context): SceneSettings {
+            val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val d = SceneSettings()
+            return SceneSettings(
+                scene = runCatching { Scene.valueOf(p.getString("scene", null)!!) }.getOrDefault(d.scene),
+                brbText = p.getString("brb_text", null) ?: d.brbText,
+                endText = p.getString("end_text", null) ?: d.endText,
+                bannerOn = p.getBoolean("banner_on", d.bannerOn),
+                bannerText = p.getString("banner_text", null) ?: d.bannerText,
+                micMuted = p.getBoolean("mic_muted", d.micMuted),
+                internalMuted = p.getBoolean("internal_muted", d.internalMuted)
+            )
+        }
+    }
+}

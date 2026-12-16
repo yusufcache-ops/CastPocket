@@ -90,4 +90,23 @@
     <string name="update_available">Yeni sürüm hazır: %1$s</string>
     <string name="update_failed">Denetlenemedi, internet bağlantını kontrol et</string>
     <string name="label_show_key">Anahtarı göster</string>
+    <string name="scenes_title">Sahne ve Ses</string>
+    <string name="sec_scenes">Sahneler</string>
+    <string name="sec_sources">Kaynaklar</string>
+    <string name="sec_mixer">Ses mikseri</string>
+    <string name="scene_screen">Ekran Paylaşımı</string>
+    <string name="scene_brb">Ara Verdik</string>
+    <string name="scene_end">Kapanış</string>
+    <string name="label_brb_text">"Ara Verdik" yazısı</string>
+    <string name="label_end_text">"Kapanış" yazısı</string>
+    <string name="label_banner">Yazı bandı (sol üst)</string>
+    <string name="hint_banner">Örn. kanal adın</string>
+    <string name="source_mic">Mikrofon</string>
+    <string name="source_internal">Telefon sesi</string>
+    <string name="kind_audio">SES</string>
+    <string name="kind_text">YAZI</string>
+    <string name="mute">Sustur</string>
+    <string name="level_live">Yayın sesi</string>
+    <string name="level_idle">Yayın başlayınca ses seviyesi burada görünür</string>
+    <string name="scene_live_hint">Yayın sırasında dokunduğun sahneye anında geçilir.</string>
 </resources>
