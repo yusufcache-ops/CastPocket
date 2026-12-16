@@ -26,6 +26,7 @@ import com.pedro.encoder.input.sources.audio.MicrophoneSource
 import com.pedro.encoder.input.sources.audio.MixAudioSource
 import com.pedro.encoder.input.sources.video.ScreenSource
 import com.pedro.library.generic.GenericStream
+import com.pedro.library.util.BitrateAdapter
 
 /** Yayının o anki durumu (arayüz bunu gösterir). */
 sealed class StreamState {
@@ -73,6 +74,7 @@ class StreamService : Service(), ConnectChecker {
 
     private var stream: GenericStream? = null
     private var projection: MediaProjection? = null
+    private var adapter: BitrateAdapter? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -120,18 +122,29 @@ class StreamService : Service(), ConnectChecker {
         projection = mp
 
         val audio: AudioSource = when (audioMode) {
-            AudioMode.MIC -> MicrophoneSource()
+            AudioMode.MIC -> MicrophoneSource().apply { microphoneVolume = s.micVolume / 100f }
             AudioMode.INTERNAL -> InternalAudioSource(mp)
-            AudioMode.MIX -> MixAudioSource(mp)
+            AudioMode.MIX -> MixAudioSource(mp).apply {
+                microphoneVolume = s.micVolume / 100f
+                internalVolume = s.internalVolume / 100f
+            }
         }
         val gs = GenericStream(applicationContext, this, ScreenSource(applicationContext, mp), audio)
         // Ekran değişmese de sabit kare hızı gönder (platformlar bunu ister).
-        gs.getGlInterface().setForceRender(true, s.quality.fps)
+        gs.getGlInterface().setForceRender(true, s.fps)
+        val videoBps = s.videoKbps * 1000
         val ok = gs.prepareVideo(
-            s.quality.width, s.quality.height, s.quality.bitrate,
-            fps = s.quality.fps, rotation = if (s.portrait) 90 else 0
-        ) && gs.prepareAudio(48_000, true, 160_000, echoCanceler = audioMode == AudioMode.MIC, noiseSuppressor = audioMode == AudioMode.MIC)
+            s.longSide, s.resolution, videoBps,
+            fps = s.fps, iFrameInterval = s.keyframeSec, rotation = if (s.portrait) 90 else 0
+        ) && gs.prepareAudio(
+            s.sampleRate, s.stereo, s.audioKbps * 1000,
+            echoCanceler = s.echoCanceler, noiseSuppressor = s.noiseSuppressor
+        )
         if (!ok) throw IllegalStateException(getString(R.string.stream_error_prepare))
+        if (s.adaptiveBitrate) {
+            adapter = BitrateAdapter { gs.setVideoBitrateOnFly(it) }.apply { setMaxBitrate(videoBps) }
+        }
+        if (s.autoReconnect) gs.getStreamClient().setReTries(s.reconnectTries)
         stream = gs
         publish(StreamState.Connecting)
         gs.startStream(s.endpoint())
@@ -181,10 +194,17 @@ class StreamService : Service(), ConnectChecker {
     override fun onConnectionStarted(url: String) { publish(StreamState.Connecting) }
     override fun onConnectionSuccess() { publish(StreamState.Live(System.currentTimeMillis(), 0)) }
     override fun onNewBitrate(bitrate: Long) {
+        stream?.let { adapter?.adaptBitrate(bitrate, it.getStreamClient().hasCongestion()) }
         val cur = state
         if (cur is StreamState.Live) publish(cur.copy(bitrate = bitrate))
     }
     override fun onConnectionFailed(reason: String) {
+        // Otomatik yeniden bağlanma: deneme hakkı varsa 5 sn sonra tekrar dener.
+        val gs = stream
+        if (gs != null && StreamSettings.load(this).autoReconnect && gs.getStreamClient().reTry(5000, reason)) {
+            publish(StreamState.Connecting)
+            return
+        }
         publish(StreamState.Error(getString(R.string.stream_error_connect, reason)))
         main.post { stopEverything(keepError = true) }
     }

@@ -11,20 +11,36 @@ enum class Platform(val defaultUrl: String) {
 
 enum class AudioMode { MIC, INTERNAL, MIX }
 
-enum class Quality(val width: Int, val height: Int, val bitrate: Int, val fps: Int) {
-    HD(1280, 720, 2_500_000, 30),
-    FULL_HD(1920, 1080, 4_500_000, 30)
-}
-
-/** Yayın ayarları; uygulamanın kendi depolamasında saklanır. */
+/** Tüm yayın ve uygulama ayarları; uygulamanın kendi depolamasında saklanır. */
 data class StreamSettings(
+    // Bağlantı
     val platform: Platform = Platform.TWITCH,
     val serverUrl: String = Platform.TWITCH.defaultUrl,
     val streamKey: String = "",
+    val autoReconnect: Boolean = true,
+    val reconnectTries: Int = 5,
+    // Görüntü
+    val resolution: Int = 720,          // 480 / 720 / 1080 (kısa kenar)
+    val fps: Int = 30,                  // 24 / 30 / 60
+    val videoKbps: Int = 2500,          // 500..8000
+    val keyframeSec: Int = 2,           // 1 / 2 / 4
+    val portrait: Boolean = true,
+    val adaptiveBitrate: Boolean = true,
+    // Ses
     val audio: AudioMode = AudioMode.MIX,
-    val quality: Quality = Quality.HD,
-    val portrait: Boolean = true
+    val audioKbps: Int = 160,           // 96 / 128 / 160 / 192 / 320
+    val sampleRate: Int = 48_000,       // 44100 / 48000
+    val stereo: Boolean = true,
+    val echoCanceler: Boolean = false,
+    val noiseSuppressor: Boolean = false,
+    val micVolume: Int = 100,           // % (0..200)
+    val internalVolume: Int = 100,      // % (0..200)
+    // Uygulama
+    val autoUpdate: Boolean = true
 ) {
+    /** Uzun kenar (16:9). */
+    val longSide: Int get() = when (resolution) { 480 -> 854; 1080 -> 1920; else -> 1280 }
+
     /** RTMP adresi: sunucu + "/" + anahtar. */
     fun endpoint(): String {
         val base = serverUrl.trim().trimEnd('/')
@@ -37,26 +53,65 @@ data class StreamSettings(
             .putString("platform", platform.name)
             .putString("server_${platform.name}", serverUrl)
             .putString("key_${platform.name}", streamKey)
-            .putString("audio", audio.name)
-            .putString("quality", quality.name)
+            .putBoolean("auto_reconnect", autoReconnect)
+            .putInt("reconnect_tries", reconnectTries)
+            .putInt("resolution", resolution)
+            .putInt("fps", fps)
+            .putInt("video_kbps", videoKbps)
+            .putInt("keyframe", keyframeSec)
             .putBoolean("portrait", portrait)
+            .putBoolean("adaptive", adaptiveBitrate)
+            .putString("audio", audio.name)
+            .putInt("audio_kbps", audioKbps)
+            .putInt("sample_rate", sampleRate)
+            .putBoolean("stereo", stereo)
+            .putBoolean("echo", echoCanceler)
+            .putBoolean("noise", noiseSuppressor)
+            .putInt("mic_volume", micVolume)
+            .putInt("internal_volume", internalVolume)
+            .putBoolean("auto_update", autoUpdate)
             .apply()
     }
 
     companion object {
         private const val PREFS = "stream"
 
+        /** Kalite seçilince önerilen bit hızı (kbps). */
+        fun recommendedKbps(resolution: Int, fps: Int): Int {
+            val base = when (resolution) { 480 -> 1200; 1080 -> 4500; else -> 2500 }
+            return if (fps >= 60) (base * 1.5).toInt() else base
+        }
+
         fun load(context: Context, platformOverride: Platform? = null): StreamSettings {
             val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val d = StreamSettings()
             val platform = platformOverride
-                ?: runCatching { Platform.valueOf(p.getString("platform", null)!!) }.getOrDefault(Platform.TWITCH)
+                ?: runCatching { Platform.valueOf(p.getString("platform", null)!!) }.getOrDefault(d.platform)
+            // Eski sürümdeki "quality" ayarını koru
+            val oldQuality = p.getString("quality", null)
+            val res = p.getInt("resolution", if (oldQuality == "FULL_HD") 1080 else d.resolution)
+            val fps = p.getInt("fps", d.fps)
             return StreamSettings(
                 platform = platform,
                 serverUrl = p.getString("server_${platform.name}", null) ?: platform.defaultUrl,
                 streamKey = p.getString("key_${platform.name}", "") ?: "",
-                audio = runCatching { AudioMode.valueOf(p.getString("audio", null)!!) }.getOrDefault(AudioMode.MIX),
-                quality = runCatching { Quality.valueOf(p.getString("quality", null)!!) }.getOrDefault(Quality.HD),
-                portrait = p.getBoolean("portrait", true)
+                autoReconnect = p.getBoolean("auto_reconnect", d.autoReconnect),
+                reconnectTries = p.getInt("reconnect_tries", d.reconnectTries),
+                resolution = res,
+                fps = fps,
+                videoKbps = p.getInt("video_kbps", recommendedKbps(res, fps)),
+                keyframeSec = p.getInt("keyframe", d.keyframeSec),
+                portrait = p.getBoolean("portrait", d.portrait),
+                adaptiveBitrate = p.getBoolean("adaptive", d.adaptiveBitrate),
+                audio = runCatching { AudioMode.valueOf(p.getString("audio", null)!!) }.getOrDefault(d.audio),
+                audioKbps = p.getInt("audio_kbps", d.audioKbps),
+                sampleRate = p.getInt("sample_rate", d.sampleRate),
+                stereo = p.getBoolean("stereo", d.stereo),
+                echoCanceler = p.getBoolean("echo", d.echoCanceler),
+                noiseSuppressor = p.getBoolean("noise", d.noiseSuppressor),
+                micVolume = p.getInt("mic_volume", d.micVolume),
+                internalVolume = p.getInt("internal_volume", d.internalVolume),
+                autoUpdate = p.getBoolean("auto_update", d.autoUpdate)
             )
         }
     }

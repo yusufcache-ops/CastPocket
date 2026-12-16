@@ -61,4 +61,25 @@
     <string name="notif_text">Ekranın canlı yayınlanıyor</string>
 
     <string name="update_allow_install">Güncellemeyi kurmak için CastPocket\'e \"bilinmeyen uygulamaları yükleme\" izni ver, sonra tekrar dene.</string>
+    <string name="reset_defaults">Varsayılan</string>
+    <string name="sec_connection">Bağlantı</string>
+    <string name="sec_video">Görüntü</string>
+    <string name="sec_audio">Ses</string>
+    <string name="sec_app">Uygulama</string>
+    <string name="label_resolution">Çözünürlük</string>
+    <string name="label_fps">Kare hızı (fps)</string>
+    <string name="label_video_bitrate">Görüntü bit hızı: %1$d kbps</string>
+    <string name="label_keyframe">Anahtar kare aralığı (sn)</string>
+    <string name="label_adaptive">Ağ zayıflarsa kaliteyi otomatik düşür</string>
+    <string name="label_audio_bitrate">Ses bit hızı (kbps)</string>
+    <string name="label_sample_rate">Örnekleme hızı</string>
+    <string name="label_stereo">Stereo ses</string>
+    <string name="label_echo">Yankı engelleme (mikrofon)</string>
+    <string name="label_noise">Gürültü engelleme (mikrofon)</string>
+    <string name="label_mic_volume">Mikrofon seviyesi: %%%1$d</string>
+    <string name="label_internal_volume">Telefon sesi seviyesi: %%%1$d</string>
+    <string name="label_reconnect">Bağlantı koparsa yeniden bağlan</string>
+    <string name="label_reconnect_tries">Yeniden deneme sayısı</string>
+    <string name="label_auto_update">Otomatik güncelleme</string>
+    <string name="label_show_key">Anahtarı göster</string>
 </resources>

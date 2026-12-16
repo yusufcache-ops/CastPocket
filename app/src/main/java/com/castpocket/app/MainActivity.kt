@@ -21,7 +21,6 @@ import androidx.core.content.ContextCompat
 import com.castpocket.app.databinding.ActivityMainBinding
 import com.castpocket.app.stream.AudioMode
 import com.castpocket.app.stream.Platform
-import com.castpocket.app.stream.Quality
 import com.castpocket.app.stream.StreamService
 import com.castpocket.app.stream.StreamSettings
 import com.castpocket.app.stream.StreamState
@@ -96,8 +95,7 @@ class MainActivity : AppCompatActivity() {
             Platform.CUSTOM -> getString(R.string.platform_custom)
         }
         binding.platformChip.text = platformName
-        val res = if (s.quality == Quality.FULL_HD) 1080 else 720
-        binding.qualityText.text = getString(R.string.quality_format, res, s.quality.fps)
+        binding.qualityText.text = getString(R.string.quality_format, s.resolution, s.fps)
         val audio = getString(
             when (s.audio) {
                 AudioMode.MIC -> R.string.audio_mic
@@ -107,7 +105,7 @@ class MainActivity : AppCompatActivity() {
         )
         val orient = getString(if (s.portrait) R.string.portrait else R.string.landscape)
         binding.subtitleText.text = getString(R.string.subtitle_format, audio, orient)
-        binding.bitrateValue.text = (s.quality.bitrate / 1000).toString()
+        binding.bitrateValue.text = s.videoKbps.toString()
         updateBattery()
     }
 
@@ -183,7 +181,7 @@ class MainActivity : AppCompatActivity() {
             tick.run()
         } else {
             binding.timeValue.text = "00:00"
-            binding.bitrateValue.text = (settings.quality.bitrate / 1000).toString()
+            binding.bitrateValue.text = settings.videoKbps.toString()
         }
     }
 
@@ -200,6 +198,7 @@ class MainActivity : AppCompatActivity() {
         val now = SystemClock.elapsedRealtime()
         if (updating || now - lastCheck < 5 * 60_000L && lastCheck != 0L) return
         if (StreamService.state is StreamState.Live || StreamService.state is StreamState.Connecting) return
+        if (!StreamSettings.load(this).autoUpdate) return
         if (!packageManager.canRequestPackageInstalls()) return
         lastCheck = now
         updating = true
