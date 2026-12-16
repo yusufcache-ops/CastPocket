@@ -1,82 +1,165 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cp_night">
+    android:background="@color/cp_obsidian"
+    android:fillViewport="true">
 
-    <androidx.camera.view.PreviewView
-        android:id="@+id/previewView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <!-- İzin verilmediğinde gösterilen panel -->
     <LinearLayout
-        android:id="@+id/permissionPanel"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/cp_obsidian"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="32dp"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/permissionText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="@string/permission_needed"
-            android:textColor="@color/cp_text_secondary"
-            android:textSize="16sp" />
-
-        <Button
-            android:id="@+id/permissionButton"
-            style="@style/CastPocket.PrimaryButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/grant_permission" />
-    </LinearLayout>
-
-    <!-- Alt cam kontrol çubuğu (tasarımdaki "Canlı yayın" ekranı) -->
-    <LinearLayout
-        android:id="@+id/controls"
+        android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="20dp">
 
+        <!-- Başlık + durum -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="88dp"
-            android:background="@drawable/bg_glass_bar"
+            android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
+            android:orientation="horizontal">
 
-            <ImageButton
-                android:id="@+id/micButton"
-                style="@style/CastPocket.IconButton"
-                android:contentDescription="@string/mic_off"
-                android:src="@drawable/ic_mic_off" />
-
-            <ProgressBar
-                android:id="@+id/micLevel"
-                style="?android:attr/progressBarStyleHorizontal"
+            <TextView
                 android:layout_width="0dp"
-                android:layout_height="8dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:max="100"
-                android:progressDrawable="@drawable/mic_level" />
+                android:fontFamily="@font/space_grotesk"
+                android:text="@string/app_name"
+                android:textColor="@color/cp_text"
+                android:textSize="28sp"
+                android:textStyle="bold" />
 
-            <ImageButton
-                android:id="@+id/switchCameraButton"
-                style="@style/CastPocket.IconButton"
-                android:contentDescription="@string/switch_camera"
-                android:src="@drawable/ic_flip_camera" />
+            <TextView
+                android:id="@+id/liveBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_live_badge"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="@string/live"
+                android:textColor="@android:color/white"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/status_idle"
+            android:textColor="@color/cp_text_secondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/statsText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/jetbrains_mono"
+            android:textColor="@color/cp_cyan"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <!-- Yayın ayarları kartı -->
+        <LinearLayout
+            android:id="@+id/settingsCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView style="@style/CastPocket.Label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="0dp" android:text="@string/label_platform" />
+
+            <RadioGroup
+                android:id="@+id/platformGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <RadioButton android:id="@+id/pTwitch" style="@style/CastPocket.Chip" android:text="Twitch" />
+                <RadioButton android:id="@+id/pYoutube" style="@style/CastPocket.Chip" android:text="YouTube" />
+                <RadioButton android:id="@+id/pKick" style="@style/CastPocket.Chip" android:text="Kick" />
+                <RadioButton android:id="@+id/pCustom" style="@style/CastPocket.Chip" android:layout_marginEnd="0dp" android:text="@string/platform_custom" />
+            </RadioGroup>
+
+            <TextView style="@style/CastPocket.Label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/label_server" />
+            <EditText
+                android:id="@+id/serverInput"
+                style="@style/CastPocket.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_server"
+                android:importantForAutofill="no"
+                android:inputType="textUri" />
+
+            <TextView style="@style/CastPocket.Label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/label_key" />
+            <EditText
+                android:id="@+id/keyInput"
+                style="@style/CastPocket.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_key"
+                android:importantForAutofill="no"
+                android:inputType="textPassword" />
+
+            <TextView style="@style/CastPocket.Label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/label_audio" />
+            <RadioGroup
+                android:id="@+id/audioGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <RadioButton android:id="@+id/aMic" style="@style/CastPocket.Chip" android:text="@string/audio_mic" />
+                <RadioButton android:id="@+id/aInternal" style="@style/CastPocket.Chip" android:text="@string/audio_internal" />
+                <RadioButton android:id="@+id/aMix" style="@style/CastPocket.Chip" android:layout_marginEnd="0dp" android:text="@string/audio_mix" />
+            </RadioGroup>
+
+            <TextView style="@style/CastPocket.Label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/label_quality" />
+            <RadioGroup
+                android:id="@+id/qualityGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <RadioButton android:id="@+id/q720" style="@style/CastPocket.Chip" android:text="720p" />
+                <RadioButton android:id="@+id/q1080" style="@style/CastPocket.Chip" android:layout_marginEnd="0dp" android:text="1080p" />
+            </RadioGroup>
+
+            <TextView style="@style/CastPocket.Label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/label_orientation" />
+            <RadioGroup
+                android:id="@+id/orientationGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <RadioButton android:id="@+id/oPortrait" style="@style/CastPocket.Chip" android:text="@string/portrait" />
+                <RadioButton android:id="@+id/oLandscape" style="@style/CastPocket.Chip" android:layout_marginEnd="0dp" android:text="@string/landscape" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/streamButton"
+            style="@style/CastPocket.PrimaryButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/start_stream" />
+
+        <TextView
+            android:id="@+id/versionText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:textColor="@color/cp_text_muted"
+            android:textSize="12sp" />
     </LinearLayout>
-</FrameLayout>
+</ScrollView>

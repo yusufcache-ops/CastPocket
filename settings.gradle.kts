@@ -10,6 +10,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven("https://jitpack.io") // RootEncoder (RTMP yayın)
     }
 }
 rootProject.name = "CastPocket"

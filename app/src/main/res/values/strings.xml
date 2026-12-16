@@ -1,14 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CastPocket</string>
-    <string name="switch_camera">Kamerayı çevir</string>
-    <string name="mic_on">Mikrofon: açık</string>
-    <string name="mic_off">Mikrofon: kapalı</string>
-    <string name="mic_unavailable">Mikrofon izni yok</string>
-    <string name="permission_needed">CastPocket\'in çalışması için kamera izni gerekli.</string>
-    <string name="grant_permission">İzin ver</string>
-    <string name="open_settings">Ayarları aç</string>
-    <string name="camera_error">Kamera açılamadı</string>
+    <string name="live">● CANLI</string>
+    <string name="version_label">Sürüm %1$s</string>
+
+    <string name="label_platform">Platform</string>
+    <string name="platform_custom">Özel</string>
+    <string name="label_server">Sunucu adresi</string>
+    <string name="hint_server">rtmp://…</string>
+    <string name="hint_server_kick">Kick panelindeki Stream URL</string>
+    <string name="label_key">Yayın anahtarı</string>
+    <string name="hint_key">Platformdan aldığın anahtar</string>
+    <string name="label_audio">Ses</string>
+    <string name="audio_mic">Mikrofon</string>
+    <string name="audio_internal">Telefon sesi</string>
+    <string name="audio_mix">İkisi</string>
+    <string name="label_quality">Kalite</string>
+    <string name="label_orientation">Yön</string>
+    <string name="portrait">Dikey</string>
+    <string name="landscape">Yatay</string>
+
+    <string name="start_stream">Yayına Başla</string>
+    <string name="stop_stream">Yayını Bitir</string>
+    <string name="status_idle">Yayına hazır</string>
+    <string name="status_connecting">Bağlanıyor…</string>
+    <string name="status_live">Ekranın yayında</string>
+    <string name="stats_format">%1$s · %2$d kbps</string>
+    <string name="need_server">Sunucu adresini gir.</string>
+    <string name="need_key">Yayın anahtarını gir.</string>
+    <string name="screen_denied">Ekran paylaşımına izin verilmedi.</string>
+    <string name="mic_denied_internal">Mikrofon izni yok, sadece telefon sesi yayınlanacak.</string>
+
+    <string name="stream_error_generic">Yayın başlatılamadı</string>
+    <string name="stream_error_projection">Ekran yakalama başlatılamadı</string>
+    <string name="stream_error_prepare">Bu cihaz seçilen kaliteyi desteklemiyor, 720p dene.</string>
+    <string name="stream_error_connect">Bağlantı hatası: %1$s</string>
+    <string name="stream_error_auth">Yayın anahtarı veya sunucu hatalı.</string>
+
+    <string name="notif_channel">Yayın</string>
+    <string name="notif_title">CastPocket yayında</string>
+    <string name="notif_text">Ekranın canlı yayınlanıyor</string>
+
     <string name="update_title">Yeni sürüm: %1$s</string>
     <string name="update_message">CastPocket\'in yeni sürümü hazır. Şimdi indirip kurulsun mu?</string>
     <string name="update_now">Güncelle</string>
