@@ -27,7 +27,6 @@ import com.pedro.encoder.input.sources.audio.MixAudioSource
 import com.pedro.encoder.input.sources.video.ScreenSource
 import com.pedro.library.base.StreamBase
 import com.pedro.library.generic.GenericStream
-import com.pedro.library.whip.WhipStream
 import com.pedro.library.util.BitrateAdapter
 import com.pedro.encoder.input.audio.CustomAudioEffect
 import com.pedro.encoder.input.gl.render.filters.`object`.ImageObjectFilterRender
@@ -188,7 +187,7 @@ class StreamService : Service(), ConnectChecker {
         val whip = s.isWhip()
         val screen = ScreenSource(applicationContext, mp)
         val gs: StreamBase = if (whip) {
-            WhipStream(applicationContext, this, screen, audio).also {
+            CpWhipStream(applicationContext, this, screen, audio).also {
                 it.getStreamClient().setAuthorization(s.streamKey.trim().ifEmpty { null })
             }
         } else GenericStream(applicationContext, this, screen, audio)
