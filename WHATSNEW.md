@@ -1,1 +1,1 @@
-• Aynı anda iki platform: Ayarlar > "Aynı anda yayın" kısmından ikinci platformu (ör. YouTube) ve anahtarını gir. Sadece RTMP adreslerinde çalışır.
+• Görüntü filtreleri: Sahne ve Ses > Görüntü filtresi (S/B, Sepya, Canlı, Keskin). Yazı ve logo filtreden etkilenmez.

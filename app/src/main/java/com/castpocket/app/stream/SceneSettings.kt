@@ -18,7 +18,8 @@ data class SceneSettings(
     val logoOn: Boolean = false,
     val logoCorner: Int = 1,            // 0 sol üst, 1 sağ üst, 2 sol alt, 3 sağ alt
     val logoSize: Int = 18,             // yayın genişliğinin yüzdesi: 10 / 18 / 28
-    val fade: Boolean = true            // sahne geçişi: yumuşak (true) / kes (false)
+    val fade: Boolean = true,           // sahne geçişi: yumuşak (true) / kes (false)
+    val filter: Int = 0                 // 0 yok, 1 siyah-beyaz, 2 sepya, 3 canlı renk, 4 keskin
 ) {
     fun save(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -35,6 +36,7 @@ data class SceneSettings(
             .putInt("logo_corner", logoCorner)
             .putInt("logo_size", logoSize)
             .putBoolean("fade", fade)
+            .putInt("filter", filter)
             .apply()
     }
 
@@ -60,7 +62,8 @@ data class SceneSettings(
                 logoOn = p.getBoolean("logo_on", d.logoOn),
                 logoCorner = p.getInt("logo_corner", d.logoCorner),
                 logoSize = p.getInt("logo_size", d.logoSize),
-                fade = p.getBoolean("fade", d.fade)
+                fade = p.getBoolean("fade", d.fade),
+                filter = p.getInt("filter", d.filter)
             )
         }
     }

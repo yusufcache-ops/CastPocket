@@ -93,6 +93,11 @@ class ScenesFragment : FormFragment() {
         }
         if (items.size % 2 == 1) row!!.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
         label(scenes, R.string.scene_live_hint).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
+        label(scenes, R.string.label_filter)
+        chips(scenes, listOf(getString(R.string.filter_none), getString(R.string.filter_grey), getString(R.string.filter_sepia),
+            getString(R.string.filter_vivid), getString(R.string.filter_sharp)), sc.filter.coerceIn(0, 4)) {
+            updateScene(sc.copy(filter = it))
+        }
         label(scenes, R.string.label_transition)
         chips(scenes, listOf(getString(R.string.transition_fade), getString(R.string.transition_cut)), if (sc.fade) 0 else 1) {
             updateScene(sc.copy(fade = it == 0), overlays = false)
