@@ -52,6 +52,7 @@
     <string name="screen_denied">Ekran paylaşımına izin verilmedi.</string>
     <string name="mic_denied_internal">Mikrofon izni yok, sadece telefon sesi yayınlanacak.</string>
 
+    <string name="server_scheme_bad">Sunucu adresi rtmp:// ile başlamalı (https olmaz). Sunucunun verdiği RTMP adresini gir.</string>
     <string name="stream_error_generic">Yayın başlatılamadı</string>
     <string name="stream_error_projection">Ekran yakalama başlatılamadı</string>
     <string name="stream_error_prepare">Bu cihaz seçilen kaliteyi desteklemiyor, 720p dene.</string>

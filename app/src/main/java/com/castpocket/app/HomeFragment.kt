@@ -131,6 +131,12 @@ class HomeFragment : Fragment() {
             (activity as? MainActivity)?.goTo(MainActivity.PAGE_SETTINGS)
             return
         }
+        val scheme = settings.serverUrl.trim().substringBefore("://", "").lowercase()
+        if (scheme !in listOf("rtmp", "rtmps", "srt", "rtsp", "rtsps", "udp")) {
+            binding.statusText.setText(R.string.server_scheme_bad)
+            Toast.makeText(ctx, R.string.server_scheme_bad, Toast.LENGTH_LONG).show()
+            return
+        }
         val needed = mutableListOf<String>()
         if (settings.audio != AudioMode.INTERNAL && !has(Manifest.permission.RECORD_AUDIO)) {
             needed += Manifest.permission.RECORD_AUDIO
