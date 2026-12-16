@@ -38,7 +38,7 @@ import kotlin.math.sqrt
 sealed class StreamState {
     object Idle : StreamState()
     object Connecting : StreamState()
-    data class Live(val startedAt: Long, val bitrate: Long) : StreamState()
+    data class Live(val startedAt: Long, val bitrate: Long, val streaming: Boolean = true, val recording: Boolean = false) : StreamState()
     data class Error(val message: String) : StreamState()
 }
 
@@ -54,6 +54,7 @@ class StreamService : Service(), ConnectChecker {
         private const val NOTIFY_ID = 1
         private const val EXTRA_RESULT_CODE = "result_code"
         private const val EXTRA_DATA = "data"
+        private const val EXTRA_RECORD_ONLY = "record_only"
         private const val ACTION_STOP = "com.castpocket.app.STOP"
 
         private val main = Handler(Looper.getMainLooper())
@@ -80,10 +81,14 @@ class StreamService : Service(), ConnectChecker {
             listener?.invoke(s)
         }
 
-        fun start(context: Context, resultCode: Int, data: Intent) {
+        /** Yayında kaydı açar/kapatır. */
+        fun toggleRecord() { main.post { instance?.toggleRecording() } }
+
+        fun start(context: Context, resultCode: Int, data: Intent, recordOnly: Boolean = false) {
             val i = Intent(context, StreamService::class.java)
                 .putExtra(EXTRA_RESULT_CODE, resultCode)
                 .putExtra(EXTRA_DATA, data)
+                .putExtra(EXTRA_RECORD_ONLY, recordOnly)
             context.startForegroundService(i)
         }
 
@@ -99,6 +104,8 @@ class StreamService : Service(), ConnectChecker {
     private var streamW = 0
     private var streamH = 0
     private var lastLevelAt = 0L
+    private var recordOnly = false
+    private var recordFile: java.io.File? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -129,6 +136,7 @@ class StreamService : Service(), ConnectChecker {
         micInFgs = audioMode != AudioMode.INTERNAL
         startFg(withCamera = facecamAllowed(SceneSettings.load(this)))
 
+        recordOnly = intent.getBooleanExtra(EXTRA_RECORD_ONLY, false)
         try {
             startStreaming(resultCode, data, settings, audioMode)
         } catch (e: Exception) {
@@ -184,7 +192,7 @@ class StreamService : Service(), ConnectChecker {
             is MixAudioSource -> audio.setAudioEffect(meter)
         }
         // http(s) adresi = WHIP (WebRTC); anahtar Bearer token olarak gider.
-        val whip = s.isWhip()
+        val whip = s.isWhip() && !recordOnly
         val screen = ScreenSource(applicationContext, mp)
         val gs: StreamBase = if (whip) {
             CpWhipStream(applicationContext, this, screen, audio).also {
@@ -192,7 +200,7 @@ class StreamService : Service(), ConnectChecker {
             }
         } else GenericStream(applicationContext, this, screen, audio)
         // Ekran değişmese de sabit kare hızı gönder (platformlar bunu ister).
-        gs.getGlInterface().setForceRender(true, if (s.isWhip()) minOf(s.fps, 30) else s.fps)
+        gs.getGlInterface().setForceRender(true, if (whip) minOf(s.fps, 30) else s.fps)
         // WebRTC (WHIP) izleyicileri tarayıcıda çözer: en uyumlu H.264 profili,
         // en fazla 30 fps, sık anahtar kare ve makul bit hızı.
         val fps = if (whip) minOf(s.fps, 30) else s.fps
@@ -217,6 +225,11 @@ class StreamService : Service(), ConnectChecker {
         applyAudioLevels(s, sc)
         applyOverlays(sc)
         updateFacecam(sc)
+        if (recordOnly) {
+            if (!startRecording()) throw IllegalStateException(getString(R.string.record_failed))
+            publish(StreamState.Live(System.currentTimeMillis(), 0, streaming = false, recording = true))
+            return
+        }
         publish(StreamState.Connecting)
         gs.startStream(if (whip) s.serverUrl.trim() else s.endpoint())
     }
@@ -300,7 +313,49 @@ class StreamService : Service(), ConnectChecker {
         }
     }
 
+    // --- Yerel kayıt ---
+
+    private fun startRecording(): Boolean {
+        val gs = stream ?: return false
+        if (gs.isRecording) return true
+        val dir = getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES) ?: filesDir
+        val name = "CastPocket_" + java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date()) + ".mp4"
+        val f = java.io.File(dir, name)
+        return runCatching {
+            gs.startRecord(f.absolutePath) { status -> Log.i(TAG, "kayıt: $status") }
+            recordFile = f
+            true
+        }.onFailure { Log.e(TAG, "kayıt başlatılamadı", it) }.getOrDefault(false)
+    }
+
+    private fun stopRecording() {
+        val gs = stream ?: return
+        if (!gs.isRecording) return
+        runCatching { gs.stopRecord() }
+        val f = recordFile ?: return
+        recordFile = null
+        // Dosya kapanınca galeriye (Filmler/CastPocket) taşı.
+        Thread {
+            Thread.sleep(500)
+            val ok = runCatching { RecordSaver.toGallery(this, f) }.onFailure { Log.e(TAG, "galeriye kaydedilemedi", it) }.getOrDefault(false)
+            if (ok) main.post { android.widget.Toast.makeText(applicationContext, R.string.record_saved, android.widget.Toast.LENGTH_LONG).show() }
+        }.start()
+    }
+
+    private fun toggleRecording() {
+        val gs = stream ?: return
+        val cur = state as? StreamState.Live
+        if (gs.isRecording) {
+            if (recordOnly) { stopEverything(); return }
+            stopRecording()
+        } else if (!startRecording()) {
+            android.widget.Toast.makeText(applicationContext, R.string.record_failed, android.widget.Toast.LENGTH_SHORT).show()
+        }
+        if (cur != null) publish(cur.copy(recording = gs.isRecording))
+    }
+
     private fun stopEverything(keepError: Boolean = false) {
+        stopRecording()
         facecam?.hide()
         facecam = null
         stream?.let {
@@ -346,7 +401,7 @@ class StreamService : Service(), ConnectChecker {
 
     // --- ConnectChecker (RootEncoder bağlantı olayları) ---
     override fun onConnectionStarted(url: String) { Log.i(TAG, "bağlanıyor: ${url.substringBefore("://")}"); publish(StreamState.Connecting) }
-    override fun onConnectionSuccess() { Log.i(TAG, "bağlandı"); publish(StreamState.Live(System.currentTimeMillis(), 0)) }
+    override fun onConnectionSuccess() { Log.i(TAG, "bağlandı"); publish(StreamState.Live(System.currentTimeMillis(), 0, recording = stream?.isRecording == true)) }
     override fun onNewBitrate(bitrate: Long) {
         stream?.let { adapter?.adaptBitrate(bitrate, it.getStreamClient().hasCongestion()) }
         val cur = state

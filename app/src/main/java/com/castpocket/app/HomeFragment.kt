@@ -34,6 +34,8 @@ class HomeFragment : Fragment() {
 
     private lateinit var binding: FragmentHomeBinding
     private var settings = StreamSettings()
+    /** Ekran izni sonrası: true ise sadece kayıt (yayın yok). */
+    private var pendingRecordOnly = false
     private val ticker = Handler(Looper.getMainLooper())
 
     private val permissionLauncher = registerForActivityResult(
@@ -45,7 +47,7 @@ class HomeFragment : Fragment() {
     ) { result ->
         val data = result.data
         if (result.resultCode == android.app.Activity.RESULT_OK && data != null) {
-            StreamService.start(ctx, result.resultCode, data)
+            StreamService.start(ctx, result.resultCode, data, recordOnly = pendingRecordOnly)
         } else {
             Toast.makeText(ctx, R.string.screen_denied, Toast.LENGTH_SHORT).show()
         }
@@ -62,6 +64,7 @@ class HomeFragment : Fragment() {
         binding.platformChip.setOnClickListener { (activity as? MainActivity)?.goTo(MainActivity.PAGE_SETTINGS) }
         binding.updateButton.setOnClickListener { startUpdate() }
         binding.streamButton.setOnClickListener { toggleStream() }
+        binding.recordButton.setOnClickListener { toggleRecord() }
     }
 
     override fun onStart() {
@@ -126,6 +129,16 @@ class HomeFragment : Fragment() {
 
     // --- Yayın ---
 
+    /** Yayın sürüyorsa kaydı aç/kapat; yoksa sadece ekran kaydı başlat. */
+    private fun toggleRecord() {
+        val st = StreamService.state
+        if (st is StreamState.Live) { StreamService.toggleRecord(); return }
+        if (st is StreamState.Connecting) return
+        settings = StreamSettings.load(ctx)
+        pendingRecordOnly = true
+        askPermissionsThenCapture()
+    }
+
     private fun toggleStream() {
         val st = StreamService.state
         if (st is StreamState.Live || st is StreamState.Connecting) {
@@ -133,6 +146,7 @@ class HomeFragment : Fragment() {
             return
         }
         settings = StreamSettings.load(ctx)
+        pendingRecordOnly = false
         if (settings.serverUrl.isBlank() || (settings.streamKey.isBlank() && settings.platform != Platform.CUSTOM)) {
             Toast.makeText(ctx, R.string.setup_needed, Toast.LENGTH_SHORT).show()
             (activity as? MainActivity)?.goTo(MainActivity.PAGE_SETTINGS)
@@ -149,6 +163,10 @@ class HomeFragment : Fragment() {
             Toast.makeText(ctx, R.string.battery_then_start, Toast.LENGTH_LONG).show()
             return
         }
+        askPermissionsThenCapture()
+    }
+
+    private fun askPermissionsThenCapture() {
         val needed = mutableListOf<String>()
         if (settings.audio != AudioMode.INTERNAL && !has(Manifest.permission.RECORD_AUDIO)) {
             needed += Manifest.permission.RECORD_AUDIO
@@ -170,7 +188,12 @@ class HomeFragment : Fragment() {
     private fun render(state: StreamState) {
         ticker.removeCallbacksAndMessages(null)
         val busy = state is StreamState.Live || state is StreamState.Connecting
+        val live = state as? StreamState.Live
         binding.streamButton.setText(if (busy) R.string.stop_stream else R.string.start_stream)
+        binding.recordButton.setText(if (live?.recording == true) R.string.record_stop else R.string.record_start)
+        binding.recordButton.isEnabled = state !is StreamState.Connecting
+        // Sadece kayıt sırasında yayın düğmesi gizlenir; kaydı "Kaydı durdur" bitirir.
+        binding.streamButton.visibility = if (live != null && !live.streaming) View.GONE else View.VISIBLE
         binding.streamButton.setBackgroundResource(if (busy) R.drawable.bg_stop_button else R.drawable.bg_primary_button)
 
         val (textRes, color) = when (state) {
@@ -182,7 +205,12 @@ class HomeFragment : Fragment() {
         val c = ContextCompat.getColor(ctx, color)
         binding.statusDot.imageTintList = ColorStateList.valueOf(c)
         binding.statusText.setTextColor(c)
-        if (state is StreamState.Error) binding.statusText.text = state.message else binding.statusText.setText(textRes)
+        when {
+            state is StreamState.Error -> binding.statusText.text = state.message
+            live != null && !live.streaming -> binding.statusText.setText(R.string.status_recording)
+            live != null && live.recording -> binding.statusText.setText(R.string.status_live_rec)
+            else -> binding.statusText.setText(textRes)
+        }
 
         if (state is StreamState.Live) {
             val tick = object : Runnable {

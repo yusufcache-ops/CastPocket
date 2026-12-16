@@ -42,6 +42,12 @@
     <string name="landscape">Yatay</string>
 
     <string name="start_stream">Yayına Başla</string>
+    <string name="record_start">● Kaydet</string>
+    <string name="record_stop">■ Kaydı durdur</string>
+    <string name="status_recording">Ekran kaydediliyor</string>
+    <string name="status_live_rec">Yayında · kaydediliyor</string>
+    <string name="record_saved">Kayıt galeriye kaydedildi (Filmler/CastPocket).</string>
+    <string name="record_failed">Kayıt başlatılamadı.</string>
     <string name="stop_stream">Yayını Bitir</string>
     <string name="status_idle">Yayına hazır</string>
     <string name="status_connecting">Bağlanıyor…</string>
