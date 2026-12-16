@@ -80,6 +80,14 @@
     <string name="label_internal_volume">Telefon sesi seviyesi: %%%1$d</string>
     <string name="label_reconnect">Bağlantı koparsa yeniden bağlan</string>
     <string name="label_reconnect_tries">Yeniden deneme sayısı</string>
-    <string name="label_auto_update">Otomatik güncelleme</string>
+    <string name="update_now">Güncelle</string>
+    <string name="update_percent">%%%1$d</string>
+    <string name="update_installing">Kuruluyor…</string>
+    <string name="update_while_live">Yayın bitince güncelleyebilirsin.</string>
+    <string name="update_check">Güncellemeleri denetle</string>
+    <string name="update_checking">Denetleniyor…</string>
+    <string name="update_uptodate">Güncel sürümü kullanıyorsun</string>
+    <string name="update_available">Yeni sürüm hazır: %1$s</string>
+    <string name="update_failed">Denetlenemedi, internet bağlantını kontrol et</string>
     <string name="label_show_key">Anahtarı göster</string>
 </resources>

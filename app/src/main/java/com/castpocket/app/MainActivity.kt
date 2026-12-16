@@ -11,9 +11,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.text.format.DateUtils
 import android.util.Log
+import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -24,7 +24,8 @@ import com.castpocket.app.stream.Platform
 import com.castpocket.app.stream.StreamService
 import com.castpocket.app.stream.StreamSettings
 import com.castpocket.app.stream.StreamState
-import com.castpocket.app.update.AppUpdater
+import com.castpocket.app.update.UpdateManager
+import com.castpocket.app.update.UpdateState
 
 /** Ana sayfa ("Stüdyo"): yayın kartı, istatistikler ve alt menü. */
 class MainActivity : AppCompatActivity() {
@@ -65,6 +66,7 @@ class MainActivity : AppCompatActivity() {
         val soon = { Toast.makeText(this, R.string.coming_soon, Toast.LENGTH_SHORT).show() }
         binding.navScenes.setOnClickListener { soon() }
         binding.navAudio.setOnClickListener { soon() }
+        binding.updateButton.setOnClickListener { startUpdate() }
         binding.streamButton.setOnClickListener { toggleStream() }
         binding.navLive.setOnClickListener { toggleStream() }
     }
@@ -75,12 +77,15 @@ class MainActivity : AppCompatActivity() {
         showSummary()
         StreamService.listener = { render(it) }
         render(StreamService.state)
-        maybeUpdate()
+        UpdateManager.listeners += updateListener
+        renderUpdate(UpdateManager.state)
+        UpdateManager.check()
     }
 
     override fun onStop() {
         super.onStop()
         StreamService.listener = null
+        UpdateManager.listeners -= updateListener
         ticker.removeCallbacksAndMessages(null)
     }
 
@@ -188,39 +193,35 @@ class MainActivity : AppCompatActivity() {
     private fun has(p: String) =
         ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
 
-    // --- Sessiz otomatik güncelleme ---
+    // --- Güncelleme (sadece kullanıcı isteyince kurulur) ---
 
-    /**
-     * Uygulama her öne geldiğinde (en fazla 5 dakikada bir) yeni sürüm var mı bakar,
-     * varsa ekranda bir şey göstermeden indirip kurar. Yayın sırasında güncelleme yapılmaz.
-     */
-    private fun maybeUpdate() {
-        val now = SystemClock.elapsedRealtime()
-        if (updating || now - lastCheck < 5 * 60_000L && lastCheck != 0L) return
-        if (StreamService.state is StreamState.Live || StreamService.state is StreamState.Connecting) return
-        if (!StreamSettings.load(this).autoUpdate) return
-        if (!packageManager.canRequestPackageInstalls()) return
-        lastCheck = now
-        updating = true
-        val app = applicationContext
-        Thread {
-            try {
-                val info = AppUpdater.checkForUpdate() ?: return@Thread
-                val apk = AppUpdater.download(app, info) { }
-                if (StreamService.state is StreamState.Idle || StreamService.state is StreamState.Error) {
-                    AppUpdater.install(app, apk)
-                }
-            } catch (e: Exception) {
-                Log.w(TAG, "Güncelleme başarısız", e)
-            } finally {
-                updating = false
-            }
-        }.start()
+    private val updateListener: (UpdateState) -> Unit = { renderUpdate(it) }
+
+    private fun renderUpdate(u: UpdateState) {
+        val chip = binding.updateButton
+        when (u) {
+            is UpdateState.Available -> { chip.visibility = View.VISIBLE; chip.setText(R.string.update_now); chip.isEnabled = true }
+            is UpdateState.Downloading -> { chip.visibility = View.VISIBLE; chip.text = getString(R.string.update_percent, u.percent); chip.isEnabled = false }
+            UpdateState.Installing -> { chip.visibility = View.VISIBLE; chip.setText(R.string.update_installing); chip.isEnabled = false }
+            else -> chip.visibility = View.GONE
+        }
+    }
+
+    private fun startUpdate() {
+        if (StreamService.state is StreamState.Live || StreamService.state is StreamState.Connecting) {
+            Toast.makeText(this, R.string.update_while_live, Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (!packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(this, R.string.update_allow_install, Toast.LENGTH_LONG).show()
+            startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                android.net.Uri.parse("package:$packageName")))
+            return
+        }
+        UpdateManager.install(this)
     }
 
     private companion object {
         const val TAG = "CastPocket"
-        @Volatile var updating = false
-        var lastCheck = 0L
     }
 }

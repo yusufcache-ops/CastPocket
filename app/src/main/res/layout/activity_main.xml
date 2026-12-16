@@ -47,6 +47,21 @@
                         android:textSize="28sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+                <!-- Sadece yeni sürüm varken görünür -->
+                <TextView
+                    android:id="@+id/updateButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_primary_button"
+                    android:gravity="center"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="@string/update_now"
+                    android:textColor="@android:color/white"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
                 <ImageButton
                     android:id="@+id/settingsButton"
                     style="@style/CastPocket.IconButton"

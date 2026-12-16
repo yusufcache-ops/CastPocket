@@ -21,6 +21,8 @@ import com.castpocket.app.databinding.ActivitySettingsBinding
 import com.castpocket.app.stream.AudioMode
 import com.castpocket.app.stream.Platform
 import com.castpocket.app.stream.StreamSettings
+import com.castpocket.app.update.UpdateManager
+import com.castpocket.app.update.UpdateState
 
 /**
  * Tüm ayarlar: bağlantı, görüntü, ses ve uygulama.
@@ -164,7 +166,56 @@ class SettingsActivity : AppCompatActivity() {
 
         // Uygulama
         val app = section(root, R.string.sec_app)
-        toggle(app, R.string.label_auto_update, s.autoUpdate, top = false) { update(s.copy(autoUpdate = it)) }
+        updateStatus = label(app, 0, top = false)
+        updateAction = android.widget.Button(this, null, 0, R.style.CastPocket_PrimaryButton).apply {
+            setOnClickListener {
+                if (UpdateManager.state is UpdateState.Available) startUpdate() else UpdateManager.check(force = true)
+            }
+        }
+        app.addView(updateAction, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        renderUpdate(UpdateManager.state)
+    }
+
+    // --- Güncelleme (Uygulama bölümü) ---
+
+    private var updateStatus: TextView? = null
+    private var updateAction: android.widget.Button? = null
+    private val updateListener: (UpdateState) -> Unit = { renderUpdate(it) }
+
+    override fun onStart() {
+        super.onStart()
+        UpdateManager.listeners += updateListener
+        renderUpdate(UpdateManager.state)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        UpdateManager.listeners -= updateListener
+    }
+
+    private fun renderUpdate(u: UpdateState) {
+        val status = updateStatus ?: return
+        val btn = updateAction ?: return
+        btn.isEnabled = true
+        when (u) {
+            UpdateState.Idle -> { status.text = getString(R.string.version_label, BuildConfig.VERSION_NAME); btn.setText(R.string.update_check) }
+            UpdateState.Checking -> { status.setText(R.string.update_checking); btn.setText(R.string.update_check); btn.isEnabled = false }
+            UpdateState.UpToDate -> { status.setText(R.string.update_uptodate); btn.setText(R.string.update_check) }
+            UpdateState.Failed -> { status.setText(R.string.update_failed); btn.setText(R.string.update_check) }
+            is UpdateState.Available -> { status.text = getString(R.string.update_available, u.info.versionName); btn.setText(R.string.update_now) }
+            is UpdateState.Downloading -> { btn.text = getString(R.string.update_percent, u.percent); btn.isEnabled = false }
+            UpdateState.Installing -> { btn.setText(R.string.update_installing); btn.isEnabled = false }
+        }
+    }
+
+    private fun startUpdate() {
+        if (!packageManager.canRequestPackageInstalls()) {
+            android.widget.Toast.makeText(this, R.string.update_allow_install, android.widget.Toast.LENGTH_LONG).show()
+            startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                android.net.Uri.parse("package:$packageName")))
+            return
+        }
+        UpdateManager.install(this)
     }
 
     // --- Küçük yardımcılar (tema renkleriyle) ---

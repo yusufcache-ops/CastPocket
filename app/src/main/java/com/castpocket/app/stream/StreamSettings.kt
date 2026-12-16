@@ -34,9 +34,7 @@ data class StreamSettings(
     val echoCanceler: Boolean = false,
     val noiseSuppressor: Boolean = false,
     val micVolume: Int = 100,           // % (0..200)
-    val internalVolume: Int = 100,      // % (0..200)
-    // Uygulama
-    val autoUpdate: Boolean = true
+    val internalVolume: Int = 100       // % (0..200)
 ) {
     /** Uzun kenar (16:9). */
     val longSide: Int get() = when (resolution) { 480 -> 854; 1080 -> 1920; else -> 1280 }
@@ -69,7 +67,6 @@ data class StreamSettings(
             .putBoolean("noise", noiseSuppressor)
             .putInt("mic_volume", micVolume)
             .putInt("internal_volume", internalVolume)
-            .putBoolean("auto_update", autoUpdate)
             .apply()
     }
 
@@ -110,8 +107,7 @@ data class StreamSettings(
                 echoCanceler = p.getBoolean("echo", d.echoCanceler),
                 noiseSuppressor = p.getBoolean("noise", d.noiseSuppressor),
                 micVolume = p.getInt("mic_volume", d.micVolume),
-                internalVolume = p.getInt("internal_volume", d.internalVolume),
-                autoUpdate = p.getBoolean("auto_update", d.autoUpdate)
+                internalVolume = p.getInt("internal_volume", d.internalVolume)
             )
         }
     }
