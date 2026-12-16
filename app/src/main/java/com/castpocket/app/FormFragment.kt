@@ -9,19 +9,22 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 
 /** Ayar ekranları için ortak, tema renkli form parçaları. */
-abstract class FormActivity : AppCompatActivity() {
+abstract class FormFragment : Fragment() {
+
+    protected val ctx get() = requireContext()
+
 
     // --- Küçük yardımcılar (tema renkleriyle) ---
 
     protected fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     protected fun section(parent: LinearLayout, title: Int): LinearLayout {
-        parent.addView(TextView(this).apply {
+        parent.addView(TextView(ctx).apply {
             setText(title)
             setTextColor(ContextCompat.getColor(context, R.color.cp_aurora_light))
             textSize = 13f
@@ -30,7 +33,7 @@ abstract class FormActivity : AppCompatActivity() {
             letterSpacing = 0.12f
             setPadding(dp(4), dp(24), 0, dp(10))
         })
-        val card = LinearLayout(this).apply {
+        val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.bg_glass_card)
             setPadding(dp(16), dp(16), dp(16), dp(16))
@@ -40,7 +43,7 @@ abstract class FormActivity : AppCompatActivity() {
     }
 
     protected fun label(parent: LinearLayout, text: Int, top: Boolean = true): TextView {
-        val t = TextView(this).apply {
+        val t = TextView(ctx).apply {
             if (text != 0) setText(text)
             setTextColor(ContextCompat.getColor(context, R.color.cp_text_secondary))
             textSize = 13f
@@ -53,9 +56,9 @@ abstract class FormActivity : AppCompatActivity() {
     }
 
     protected fun chips(parent: LinearLayout, items: List<String>, selected: Int, onPick: (Int) -> Unit) {
-        val group = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
+        val group = RadioGroup(ctx).apply { orientation = RadioGroup.HORIZONTAL }
         items.forEachIndexed { i, text ->
-            val rb = RadioButton(this).apply {
+            val rb = RadioButton(ctx).apply {
                 id = View.generateViewId()
                 this.text = text
                 buttonDrawable = null
@@ -75,7 +78,7 @@ abstract class FormActivity : AppCompatActivity() {
     }
 
     protected fun input(parent: LinearLayout, value: String, hint: Int, type: Int, onChange: (String) -> Unit): EditText {
-        val e = EditText(this).apply {
+        val e = EditText(ctx).apply {
             setText(value)
             setHint(hint)
             inputType = type
@@ -97,7 +100,7 @@ abstract class FormActivity : AppCompatActivity() {
     }
 
     protected fun toggle(parent: LinearLayout, text: Int, value: Boolean, top: Boolean = true, onChange: (Boolean) -> Unit) {
-        val sw = SwitchCompat(this).apply {
+        val sw = SwitchCompat(ctx).apply {
             setText(text)
             isChecked = value
             setTextColor(ContextCompat.getColor(context, R.color.cp_text))
@@ -111,7 +114,7 @@ abstract class FormActivity : AppCompatActivity() {
     }
 
     protected fun slider(parent: LinearLayout, max: Int, value: Int, onChange: (Int) -> Unit): SeekBar {
-        val sb = SeekBar(this).apply {
+        val sb = SeekBar(ctx).apply {
             this.max = max
             progress = value.coerceIn(0, max)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {

@@ -11,7 +11,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import com.castpocket.app.databinding.ActivityScenesBinding
+import com.castpocket.app.databinding.FragmentScenesBinding
 import com.castpocket.app.stream.AudioMode
 import com.castpocket.app.stream.Scene
 import com.castpocket.app.stream.SceneSettings
@@ -20,22 +20,24 @@ import com.castpocket.app.stream.StreamSettings
 import com.castpocket.app.stream.StreamState
 
 /** "Sahne ve Ses": sahne geçişi, yazı bandı, susturma ve ses mikseri. Yayın sırasında anında uygulanır. */
-class ScenesActivity : FormActivity() {
+class ScenesFragment : FormFragment() {
 
-    private lateinit var binding: ActivityScenesBinding
+    private lateinit var binding: FragmentScenesBinding
     private var sc = SceneSettings()
     private var st = StreamSettings()
     private var meter: ProgressBar? = null
     private var meterLabel: TextView? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityScenesBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(inflater: android.view.LayoutInflater, container: android.view.ViewGroup?, savedInstanceState: Bundle?): android.view.View {
+        binding = FragmentScenesBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: android.view.View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         applyInsets(binding.root, binding.content)
-        binding.backButton.setOnClickListener { finish() }
-        sc = SceneSettings.load(this)
-        st = StreamSettings.load(this)
+        sc = SceneSettings.load(ctx)
+        st = StreamSettings.load(ctx)
         build()
     }
 
@@ -50,20 +52,20 @@ class ScenesActivity : FormActivity() {
     override fun onStop() {
         super.onStop()
         StreamService.levelListener = null
-        sc.save(this)
-        st.save(this)
+        sc.save(ctx)
+        st.save(ctx)
     }
 
     private fun updateScene(n: SceneSettings, overlays: Boolean = true) {
         sc = n
-        sc.save(this)
-        if (overlays) StreamService.applyScene(this) else StreamService.applyAudio(this)
+        sc.save(ctx)
+        if (overlays) StreamService.applyScene(ctx) else StreamService.applyAudio(ctx)
     }
 
     private fun updateStream(n: StreamSettings) {
         st = n
-        st.save(this)
-        StreamService.applyAudio(this)
+        st.save(ctx)
+        StreamService.applyAudio(ctx)
     }
 
     private fun build() {
@@ -80,7 +82,7 @@ class ScenesActivity : FormActivity() {
         var row: LinearLayout? = null
         items.forEachIndexed { i, (scene, name, colors) ->
             if (i % 2 == 0) {
-                row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
                 scenes.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     if (i > 0) topMargin = dp(10)
                 })
@@ -89,8 +91,8 @@ class ScenesActivity : FormActivity() {
                 if (i % 2 == 0) marginEnd = dp(10)
             })
         }
-        if (items.size % 2 == 1) row!!.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        label(scenes, R.string.scene_live_hint).setTextColor(ContextCompat.getColor(this, R.color.cp_text_muted))
+        if (items.size % 2 == 1) row!!.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+        label(scenes, R.string.scene_live_hint).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
         label(scenes, R.string.label_brb_text)
         input(scenes, sc.brbText, R.string.scene_brb, InputType.TYPE_CLASS_TEXT) { updateScene(sc.copy(brbText = it), overlays = false) }
         label(scenes, R.string.label_end_text)
@@ -106,7 +108,7 @@ class ScenesActivity : FormActivity() {
                 askFacecamPermissions()
             } else {
                 updateScene(sc.copy(facecamOn = on), overlays = false)
-                StreamService.applyFacecam(this)
+                StreamService.applyFacecam(ctx)
             }
         }
         if (sc.facecamOn) {
@@ -115,9 +117,9 @@ class ScenesActivity : FormActivity() {
             chips(src, listOf(getString(R.string.size_s), getString(R.string.size_m), getString(R.string.size_l)),
                 sizes.indexOf(sc.facecamSize).coerceAtLeast(1)) {
                 updateScene(sc.copy(facecamSize = sizes[it]), overlays = false)
-                StreamService.applyFacecam(this)
+                StreamService.applyFacecam(ctx)
             }
-            label(src, R.string.facecam_hint).setTextColor(ContextCompat.getColor(this, R.color.cp_text_muted))
+            label(src, R.string.facecam_hint).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
         }
         if (st.audio != AudioMode.INTERNAL) {
             sourceRow(src, R.string.source_mic, 0xFF34D399.toInt(), sc.micMuted) { updateScene(sc.copy(micMuted = it), overlays = false) }
@@ -128,23 +130,23 @@ class ScenesActivity : FormActivity() {
 
         // Ses mikseri
         val mix = section(root, R.string.sec_mixer)
-        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        head.addView(TextView(this).apply {
+        val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        head.addView(TextView(ctx).apply {
             setText(R.string.level_live); setTextColor(ContextCompat.getColor(context, R.color.cp_text)); textSize = 13f
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        meterLabel = TextView(this).apply {
+        meterLabel = TextView(ctx).apply {
             setTextColor(ContextCompat.getColor(context, R.color.cp_text_secondary)); textSize = 13f
             typeface = resources.getFont(R.font.jetbrains_mono)
         }
         head.addView(meterLabel)
         mix.addView(head)
-        meter = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+        meter = ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
             progressDrawable = ContextCompat.getDrawable(context, R.drawable.meter_level)
         }
         mix.addView(meter, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8)).apply { topMargin = dp(8) })
         if (StreamService.state !is StreamState.Live) {
-            label(mix, R.string.level_idle).setTextColor(ContextCompat.getColor(this, R.color.cp_text_muted))
+            label(mix, R.string.level_idle).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
         }
         if (st.audio != AudioMode.INTERNAL) {
             val l = label(mix, 0); l.text = getString(R.string.label_mic_volume, st.micVolume)
@@ -165,17 +167,17 @@ class ScenesActivity : FormActivity() {
     ) { askFacecamPermissions() }
 
     private fun facecamPermissionsOk() =
-        checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
-            android.provider.Settings.canDrawOverlays(this)
+        ctx.checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
+            android.provider.Settings.canDrawOverlays(ctx)
 
     private fun askFacecamPermissions() {
         when {
-            checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED ->
+            ctx.checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED ->
                 cameraPermission.launch(android.Manifest.permission.CAMERA)
-            !android.provider.Settings.canDrawOverlays(this) -> {
-                android.widget.Toast.makeText(this, R.string.facecam_overlay_needed, android.widget.Toast.LENGTH_LONG).show()
+            !android.provider.Settings.canDrawOverlays(ctx) -> {
+                android.widget.Toast.makeText(ctx, R.string.facecam_overlay_needed, android.widget.Toast.LENGTH_LONG).show()
                 startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    android.net.Uri.parse("package:$packageName")))
+                    android.net.Uri.parse("package:${ctx.packageName}")))
             }
             else -> enablePendingFacecam()
         }
@@ -185,7 +187,7 @@ class ScenesActivity : FormActivity() {
         if (!pendingFacecam) return
         pendingFacecam = false
         updateScene(sc.copy(facecamOn = true), overlays = false)
-        StreamService.applyFacecam(this)
+        StreamService.applyFacecam(ctx)
         build()
     }
 
@@ -193,10 +195,16 @@ class ScenesActivity : FormActivity() {
         super.onResume()
         // Ayarlardan izin verilip geri dönüldüyse yüz kamerasını aç
         if (pendingFacecam && facecamPermissionsOk()) enablePendingFacecam()
+        else {
+            // Ayarlardaki ses kaynağı değişmiş olabilir
+            st = StreamSettings.load(ctx)
+            sc = SceneSettings.load(ctx)
+            build()
+        }
     }
 
     private fun sceneCard(scene: Scene, name: Int, colors: IntArray): View {
-        val card = LinearLayout(this).apply {
+        val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.bg_scene_card)
             setPadding(dp(8), dp(8), dp(8), dp(10))
@@ -208,10 +216,10 @@ class ScenesActivity : FormActivity() {
                 build()
             }
         }
-        card.addView(View(this).apply {
+        card.addView(View(ctx).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, colors).apply { cornerRadius = dp(12).toFloat() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(60)))
-        card.addView(TextView(this).apply {
+        card.addView(TextView(ctx).apply {
             setText(name)
             setTextColor(ContextCompat.getColor(context, R.color.cp_text))
             textSize = 14f
@@ -223,26 +231,26 @@ class ScenesActivity : FormActivity() {
 
     /** Tasarımdaki kaynak satırı: renkli nokta, ad, tür, susturma butonu. */
     private fun sourceRow(parent: LinearLayout, name: Int, dot: Int, muted: Boolean, onMute: (Boolean) -> Unit) {
-        val row = LinearLayout(this).apply {
+        val row = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundResource(R.drawable.bg_input)
             setPadding(dp(14), 0, dp(6), 0)
         }
-        row.addView(View(this).apply {
+        row.addView(View(ctx).apply {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(dot) }
         }, LinearLayout.LayoutParams(dp(8), dp(8)))
-        row.addView(TextView(this).apply {
+        row.addView(TextView(ctx).apply {
             setText(name); setTextColor(ContextCompat.getColor(context, R.color.cp_text)); textSize = 15f
             setPadding(dp(12), 0, 0, 0)
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(TextView(this).apply {
+        row.addView(TextView(ctx).apply {
             setText(R.string.kind_audio); setTextColor(ContextCompat.getColor(context, R.color.cp_text_muted)); textSize = 12f
             typeface = resources.getFont(R.font.jetbrains_mono)
             setPadding(0, 0, dp(10), 0)
         })
         var isMuted = muted
-        val btn = ImageButton(this).apply {
+        val btn = ImageButton(ctx).apply {
             setBackgroundResource(R.drawable.bg_glass_button)
             contentDescription = getString(R.string.mute)
             setImageResource(if (isMuted) R.drawable.ic_volume_off else R.drawable.ic_volume)

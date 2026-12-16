@@ -11,13 +11,12 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
-import com.castpocket.app.databinding.ActivitySettingsBinding
+import com.castpocket.app.databinding.FragmentSettingsBinding
 import com.castpocket.app.stream.AudioMode
 import com.castpocket.app.stream.Platform
 import com.castpocket.app.stream.StreamSettings
@@ -29,36 +28,45 @@ import com.castpocket.app.update.UpdateState
  * Tüm ayarlar: bağlantı, görüntü, ses ve uygulama.
  * Ekran kodla kurulur; her değişiklik anında kaydedilir.
  */
-class SettingsActivity : FormActivity() {
+class SettingsFragment : FormFragment() {
 
-    private lateinit var binding: ActivitySettingsBinding
+    private lateinit var binding: FragmentSettingsBinding
     private var s = StreamSettings()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivitySettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(inflater: android.view.LayoutInflater, container: android.view.ViewGroup?, savedInstanceState: Bundle?): android.view.View {
+        binding = FragmentSettingsBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: android.view.View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         applyInsets(binding.root, binding.content)
         binding.versionText.text = getString(R.string.version_label, BuildConfig.VERSION_NAME)
-        binding.backButton.setOnClickListener { finish() }
         binding.resetButton.setOnClickListener {
             // Platform, sunucu ve anahtar korunur; diğer her şey varsayılana döner.
             update(StreamSettings(platform = s.platform, serverUrl = s.serverUrl, streamKey = s.streamKey))
             build()
         }
-        s = StreamSettings.load(this)
+        s = StreamSettings.load(ctx)
+        build()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Sayfaya her gelişte güncel ayarları göster
+        s = StreamSettings.load(ctx)
         build()
     }
 
     override fun onPause() {
         super.onPause()
-        s.save(this)
+        s.save(ctx)
     }
 
     private fun update(n: StreamSettings) {
         s = n
-        s.save(this)
-        StreamService.applyAudio(this) // yayın sürüyorsa ses seviyeleri anında değişir
+        s.save(ctx)
+        StreamService.applyAudio(ctx) // yayın sürüyorsa ses seviyeleri anında değişir
     }
 
     // --- Ekranı kur ---
@@ -76,8 +84,8 @@ class SettingsActivity : FormActivity() {
             Platform.entries.indexOf(s.platform)) { i ->
             val p = Platform.entries[i]
             if (p != s.platform) {
-                s.save(this)
-                val other = StreamSettings.load(this, p)
+                s.save(ctx)
+                val other = StreamSettings.load(ctx, p)
                 update(s.copy(platform = p, serverUrl = other.serverUrl, streamKey = other.streamKey))
                 build()
             }
@@ -152,13 +160,13 @@ class SettingsActivity : FormActivity() {
             chips(adv, tries.map { it.toString() }, tries.indexOf(s.reconnectTries).coerceAtLeast(0)) {
                 update(s.copy(reconnectTries = tries[it]))
             }
-            label(adv, R.string.label_server_hint_adv).setTextColor(ContextCompat.getColor(this, R.color.cp_text_muted))
+            label(adv, R.string.label_server_hint_adv).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
         }
 
         // Uygulama
         val app = section(root, R.string.sec_app)
         updateStatus = label(app, 0, top = false)
-        updateAction = android.widget.Button(this, null, 0, R.style.CastPocket_PrimaryButton).apply {
+        updateAction = android.widget.Button(ctx, null, 0, R.style.CastPocket_PrimaryButton).apply {
             setOnClickListener {
                 if (UpdateManager.state is UpdateState.Available) startUpdate() else UpdateManager.check(force = true)
             }
@@ -200,13 +208,13 @@ class SettingsActivity : FormActivity() {
     }
 
     private fun startUpdate() {
-        if (!packageManager.canRequestPackageInstalls()) {
-            android.widget.Toast.makeText(this, R.string.update_allow_install, android.widget.Toast.LENGTH_LONG).show()
+        if (!ctx.packageManager.canRequestPackageInstalls()) {
+            android.widget.Toast.makeText(ctx, R.string.update_allow_install, android.widget.Toast.LENGTH_LONG).show()
             startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                android.net.Uri.parse("package:$packageName")))
+                android.net.Uri.parse("package:${ctx.packageName}")))
             return
         }
-        UpdateManager.install(this)
+        UpdateManager.install(ctx)
     }
 
     private companion object {
@@ -216,17 +224,3 @@ class SettingsActivity : FormActivity() {
     }
 }
 
-/** Android 15+ kenardan kenara çizer; içeriği sistem çubuklarından ve klavyeden uzak tut. */
-fun applyInsets(root: View, content: View, extraBottomView: View? = null) {
-    val l = content.paddingLeft; val t = content.paddingTop; val r = content.paddingRight; val b = content.paddingBottom
-    val navMargin = (extraBottomView?.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin ?: 0
-    ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
-        val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
-        content.updatePadding(left = l + bars.left, top = t + bars.top, right = r + bars.right, bottom = b + bars.bottom)
-        extraBottomView?.let { v ->
-            (v.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin = navMargin + bars.bottom
-            v.requestLayout()
-        }
-        insets
-    }
-}

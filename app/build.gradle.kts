@@ -56,6 +56,7 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.viewpager2) // sayfalar arası kaydırma
     implementation(libs.rootencoder)
     // Yüz kamerası penceresi
     implementation(libs.camerax.camera2)
