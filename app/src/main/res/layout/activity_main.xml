@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/cp_night">
 
     <androidx.camera.view.PreviewView
         android:id="@+id/previewView"
@@ -13,7 +14,7 @@
         android:id="@+id/permissionPanel"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/cp_background"
+        android:background="@color/cp_obsidian"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="32dp"
@@ -25,50 +26,57 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="@string/permission_needed"
-            android:textColor="@color/cp_on_surface"
+            android:textColor="@color/cp_text_secondary"
             android:textSize="16sp" />
 
         <Button
             android:id="@+id/permissionButton"
+            style="@style/CastPocket.PrimaryButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="20dp"
             android:text="@string/grant_permission" />
     </LinearLayout>
 
-    <!-- Alt kontrol çubuğu -->
+    <!-- Alt cam kontrol çubuğu (tasarımdaki "Canlı yayın" ekranı) -->
     <LinearLayout
         android:id="@+id/controls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="@color/cp_surface"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="12dp">
+        android:orientation="vertical">
 
-        <Button
-            android:id="@+id/micButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/mic_off" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="88dp"
+            android:background="@drawable/bg_glass_bar"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
 
-        <ProgressBar
-            android:id="@+id/micLevel"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="0dp"
-            android:layout_height="8dp"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="12dp"
-            android:layout_weight="1"
-            android:max="100"
-            android:progressBackgroundTint="@color/cp_meter_track"
-            android:progressTint="@color/cp_meter" />
+            <ImageButton
+                android:id="@+id/micButton"
+                style="@style/CastPocket.IconButton"
+                android:contentDescription="@string/mic_off"
+                android:src="@drawable/ic_mic_off" />
 
-        <Button
-            android:id="@+id/switchCameraButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/switch_camera" />
+            <ProgressBar
+                android:id="@+id/micLevel"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="0dp"
+                android:layout_height="8dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_weight="1"
+                android:max="100"
+                android:progressDrawable="@drawable/mic_level" />
+
+            <ImageButton
+                android:id="@+id/switchCameraButton"
+                style="@style/CastPocket.IconButton"
+                android:contentDescription="@string/switch_camera"
+                android:src="@drawable/ic_flip_camera" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

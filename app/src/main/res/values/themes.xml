@@ -1,10 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.CastPocket" parent="Theme.AppCompat.NoActionBar">
-        <item name="colorPrimary">@color/cp_primary</item>
-        <item name="colorAccent">@color/cp_primary</item>
-        <item name="android:windowBackground">@color/cp_background</item>
-        <item name="android:textColorPrimary">@color/cp_on_surface</item>
-        <item name="android:statusBarColor">@color/cp_background</item>
+        <item name="colorPrimary">@color/cp_aurora</item>
+        <item name="colorAccent">@color/cp_aurora</item>
+        <item name="android:windowBackground">@color/cp_obsidian</item>
+        <item name="android:textColorPrimary">@color/cp_text</item>
+        <item name="android:textColorSecondary">@color/cp_text_secondary</item>
+    </style>
+
+    <!-- Alt çubuktaki 52dp kare ikon butonlar -->
+    <style name="CastPocket.IconButton" parent="">
+        <item name="android:layout_width">52dp</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:background">@drawable/bg_glass_button</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:tint">@color/cp_text</item>
+    </style>
+
+    <!-- Ana renk dolgulu buton -->
+    <style name="CastPocket.PrimaryButton" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">28dp</item>
+        <item name="android:paddingEnd">28dp</item>
+        <item name="android:background">@drawable/bg_primary_button</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
     </style>
 </resources>

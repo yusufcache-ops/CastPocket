@@ -41,7 +41,8 @@ class MainActivity : AppCompatActivity() {
         // Android 15+ uygulamayı kenardan kenara çizer; kontrolleri sistem çubuklarının üstünde tut.
         ViewCompat.setOnApplyWindowInsetsListener(binding.controls) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(left = bars.left + PAD, right = bars.right + PAD, bottom = bars.bottom + PAD)
+            val pad = (16 * resources.displayMetrics.density).toInt() // 16dp, tasarımdaki kenar boşluğu
+            v.updatePadding(left = bars.left + pad, right = bars.right + pad, bottom = bars.bottom + 2 * pad)
             insets
         }
 
@@ -126,7 +127,7 @@ class MainActivity : AppCompatActivity() {
         if (!micOk) {
             micWanted = false
             if (mic.isRunning) mic.stop()
-            binding.micButton.setText(R.string.mic_unavailable)
+            setMicButton(on = false, desc = R.string.mic_unavailable)
             binding.micButton.setOnClickListener {
                 permissionLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
             }
@@ -141,7 +142,13 @@ class MainActivity : AppCompatActivity() {
         } else if (!micWanted && mic.isRunning) {
             mic.stop()
         }
-        binding.micButton.setText(if (micWanted) R.string.mic_on else R.string.mic_off)
+        setMicButton(on = micWanted, desc = if (micWanted) R.string.mic_on else R.string.mic_off)
+    }
+
+    private fun setMicButton(on: Boolean, desc: Int) {
+        binding.micButton.isActivated = on
+        binding.micButton.setImageResource(if (on) R.drawable.ic_mic else R.drawable.ic_mic_off)
+        binding.micButton.contentDescription = getString(desc)
     }
 
     private fun hasPermission(p: String) =
@@ -149,6 +156,5 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val TAG = "CastPocket"
-        const val PAD = 24 // px; tema gelince dimens.xml'e taşınacak
     }
 }
