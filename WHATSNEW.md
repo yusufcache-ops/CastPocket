@@ -1,1 +1,2 @@
-• Özel sahne: Sahne ve Ses > "Sahne ekle" ile ad, yazı, renk ve istersen arka plan resmi seç. Düzenlemek veya silmek için sahneye basılı tut.
+• Uyarı katmanı: Sahne ve Ses > Kaynaklar > Uyarı katmanı. Eggarcade'in "Birleşik uyarı adresi"ni yapıştır; jeton ve takip uyarıları yayında görünür.
+• Sunucu adresi tekrar Ayarlar'ın ana bölümünde, anahtarın üstünde.

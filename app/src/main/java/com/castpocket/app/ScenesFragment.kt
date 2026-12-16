@@ -185,6 +185,32 @@ class ScenesFragment : FormFragment() {
             }
             label(src, R.string.chat_hint).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
         }
+        // Uyarı katmanı (jeton gönderdi / takip etti)
+        toggle(src, R.string.label_alert, sc.alertOn) { on ->
+            if (on && !android.provider.Settings.canDrawOverlays(ctx)) {
+                android.widget.Toast.makeText(ctx, R.string.facecam_overlay_needed, android.widget.Toast.LENGTH_LONG).show()
+                startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    android.net.Uri.parse("package:${ctx.packageName}")))
+            }
+            updateScene(sc.copy(alertOn = on), overlays = false)
+            StreamService.applyChat(ctx)
+            build()
+        }
+        if (sc.alertOn) {
+            label(src, R.string.label_alert_url)
+            input(src, sc.alertUrl, R.string.hint_alert_url, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI) {
+                updateScene(sc.copy(alertUrl = it.trim()), overlays = false)
+                StreamService.applyChat(ctx)
+            }
+            label(src, R.string.label_logo_size)
+            val aw = listOf(240, 320, 400)
+            chips(src, listOf(getString(R.string.size_s), getString(R.string.size_m), getString(R.string.size_l)),
+                aw.indexOf(sc.alertWidth).coerceAtLeast(1)) {
+                updateScene(sc.copy(alertWidth = aw[it]), overlays = false)
+                StreamService.applyChat(ctx)
+            }
+            label(src, R.string.alert_hint).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
+        }
         if (st.audio != AudioMode.INTERNAL) {
             sourceRow(src, R.string.source_mic, 0xFF34D399.toInt(), sc.micMuted) { updateScene(sc.copy(micMuted = it), overlays = false) }
         }

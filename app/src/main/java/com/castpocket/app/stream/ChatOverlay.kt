@@ -16,7 +16,12 @@ import android.widget.FrameLayout
  * saydam bir pencerede gösterir. Ekran yakalandığı için yayında da görünür.
  * Parmakla sürüklenir, konumu hatırlanır.
  */
-class ChatOverlay(private val context: Context) {
+class ChatOverlay(
+    private val context: Context,
+    private val key: String = "chat",       // konum kaydı için ad
+    private val aspect: Float = 1.6f,        // yükseklik / genişlik
+    private val defaultYDp: Int = 320
+) {
 
     private val wm = context.getSystemService(WindowManager::class.java)
     private var root: FrameLayout? = null
@@ -35,7 +40,7 @@ class ChatOverlay(private val context: Context) {
         hide()
         val d = context.resources.displayMetrics.density
         val w = (widthDp * d).toInt()
-        val h = (widthDp * 1.6f * d).toInt()
+        val h = (widthDp * aspect * d).toInt()
         val prefs = context.getSharedPreferences("scene", Context.MODE_PRIVATE)
 
         val webView = WebView(context).apply {
@@ -53,8 +58,8 @@ class ChatOverlay(private val context: Context) {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = prefs.getInt("chat_x", (16 * d).toInt())
-            y = prefs.getInt("chat_y", (320 * d).toInt())
+            x = prefs.getInt("${key}_x", (16 * d).toInt())
+            y = prefs.getInt("${key}_y", (defaultYDp * d).toInt())
         }
         var downX = 0f; var downY = 0f; var startX = 0; var startY = 0
         frame.setOnTouchListener { v, e ->
@@ -65,7 +70,7 @@ class ChatOverlay(private val context: Context) {
                     lp.y = startY + (e.rawY - downY).toInt()
                     wm.updateViewLayout(v, lp)
                 }
-                MotionEvent.ACTION_UP -> prefs.edit().putInt("chat_x", lp.x).putInt("chat_y", lp.y).apply()
+                MotionEvent.ACTION_UP -> prefs.edit().putInt("${key}_x", lp.x).putInt("${key}_y", lp.y).apply()
             }
             true
         }

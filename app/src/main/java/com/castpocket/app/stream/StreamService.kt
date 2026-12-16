@@ -285,14 +285,22 @@ class StreamService : Service(), ConnectChecker {
     // --- Sohbet kutusu (Eggarcade sohbet katmanı) ---
 
     private var chat: ChatOverlay? = null
+    private var alerts: ChatOverlay? = null
 
     private fun updateChat(sc: SceneSettings) {
         if (stream == null) return
+        val canDraw = android.provider.Settings.canDrawOverlays(this)
         val url = sc.chatUrl.trim()
-        if (sc.chatOn && url.startsWith("http") && android.provider.Settings.canDrawOverlays(this)) {
+        if (sc.chatOn && url.startsWith("http") && canDraw) {
             runCatching { (chat ?: ChatOverlay(this).also { chat = it }).show(url, sc.chatWidth) }
                 .onFailure { Log.w(TAG, "sohbet kutusu açılamadı", it) }
         } else chat?.hide()
+        // Uyarı katmanı (jeton / takip), Eggarcade'in 640x180 oranında
+        val aUrl = sc.alertUrl.trim()
+        if (sc.alertOn && aUrl.startsWith("http") && canDraw) {
+            runCatching { (alerts ?: ChatOverlay(this, "alert", 180f / 640f, 72).also { alerts = it }).show(aUrl, sc.alertWidth) }
+                .onFailure { Log.w(TAG, "uyarı katmanı açılamadı", it) }
+        } else alerts?.hide()
     }
 
     // --- Sahneler ve bindirmeler ---
@@ -466,6 +474,8 @@ class StreamService : Service(), ConnectChecker {
         facecam = null
         chat?.hide()
         chat = null
+        alerts?.hide()
+        alerts = null
         stream?.let {
             if (it.isStreaming) it.stopStream()
             it.release()

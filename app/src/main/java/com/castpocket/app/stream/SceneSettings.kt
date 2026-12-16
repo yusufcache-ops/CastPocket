@@ -37,6 +37,9 @@ data class SceneSettings(
     val chatOn: Boolean = false,
     val chatUrl: String = "",          // Eggarcade "Katman adresi"
     val chatWidth: Int = 240,           // dp: 180 / 240 / 300
+    val alertOn: Boolean = false,
+    val alertUrl: String = "",         // Eggarcade "Birleşik uyarı adresi"
+    val alertWidth: Int = 320,          // dp: 240 / 320 / 400 (oran 640x180)
     val custom: List<CustomScene> = emptyList(),
     val activeCustom: Int = -1
 ) {
@@ -59,6 +62,9 @@ data class SceneSettings(
             .putBoolean("chat_on", chatOn)
             .putString("chat_url", chatUrl)
             .putInt("chat_width", chatWidth)
+            .putBoolean("alert_on", alertOn)
+            .putString("alert_url", alertUrl)
+            .putInt("alert_width", alertWidth)
             .putString("custom_scenes", org.json.JSONArray().apply { custom.forEach { put(it.toJson()) } }.toString())
             .putInt("active_custom", activeCustom)
             .apply()
@@ -94,6 +100,9 @@ data class SceneSettings(
                 chatOn = p.getBoolean("chat_on", d.chatOn),
                 chatUrl = p.getString("chat_url", null) ?: d.chatUrl,
                 chatWidth = p.getInt("chat_width", d.chatWidth),
+                alertOn = p.getBoolean("alert_on", d.alertOn),
+                alertUrl = p.getString("alert_url", null) ?: d.alertUrl,
+                alertWidth = p.getInt("alert_width", d.alertWidth),
                 custom = runCatching {
                     val a = org.json.JSONArray(p.getString("custom_scenes", "[]"))
                     (0 until a.length()).map { CustomScene.fromJson(a.getJSONObject(it)) }

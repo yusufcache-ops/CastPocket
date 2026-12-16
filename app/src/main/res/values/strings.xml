@@ -156,6 +156,10 @@
     <string name="custom_save">Kaydet</string>
     <string name="custom_delete">Sil</string>
     <string name="custom_default_name">Sahne %1$d</string>
+    <string name="label_alert">Uyarı katmanı (jeton / takip)</string>
+    <string name="label_alert_url">Birleşik uyarı adresi</string>
+    <string name="hint_alert_url">https://eggarcade.org/web/alerts.html…</string>
+    <string name="alert_hint">Adresi Eggarcade > Yayın Stüdyosu > Yayın uyarıları > \"Adresi kopyala\" ile al. Uyarılar yayında görünür, kutuyu parmağınla sürükleyebilirsin. Sitedeki \"Jeton uyarısını dene\" ile test edebilirsin.</string>
     <string name="label_chat">Sohbet kutusu</string>
     <string name="label_chat_url">Sohbet katmanı adresi</string>
     <string name="hint_chat_url">https://eggarcade.org/web/…</string>

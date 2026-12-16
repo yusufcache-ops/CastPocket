@@ -77,7 +77,11 @@ class SettingsFragment : FormFragment() {
 
         // --- Temel: yayına başlamak için gereken her şey ---
         val basic = section(root, R.string.sec_stream)
-        label(basic, R.string.label_key, top = false)
+        label(basic, R.string.label_server, top = false)
+        input(basic, s.serverUrl, R.string.hint_server, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI) {
+            update(s.copy(serverUrl = it.trim()))
+        }
+        label(basic, R.string.label_key)
         val keyField = input(basic, s.streamKey, R.string.hint_key,
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD) { update(s.copy(streamKey = it.trim())) }
         toggle(basic, R.string.label_show_key, false) { show ->
@@ -140,10 +144,6 @@ class SettingsFragment : FormFragment() {
             val tries = listOf(3, 5, 10)
             chips(adv, tries.map { it.toString() }, tries.indexOf(s.reconnectTries).coerceAtLeast(0)) {
                 update(s.copy(reconnectTries = tries[it]))
-            }
-            label(adv, R.string.label_server)
-            input(adv, s.serverUrl, R.string.hint_server, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI) {
-                update(s.copy(serverUrl = it.trim()))
             }
             label(adv, R.string.label_server_hint_adv).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
         }
