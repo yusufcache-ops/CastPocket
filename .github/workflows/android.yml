@@ -15,11 +15,12 @@ jobs:
           distribution: temurin
           java-version: 17
       # Runner imajında Android SDK hazır geliyor; sadece platform 37'yi garantiye al.
-      - name: Install SDK platform 37
+      - name: Accept SDK licenses
         run: |
           SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | sort -V | tail -1)/sdkmanager
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-37"
+          "$SDKM" --list 2>/dev/null | grep -E "platforms;android-3[6-9]" || true
+          # Eksik platformu AGP derleme sırasında kendisi indirir (lisanslar kabul edildi).
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
