@@ -173,6 +173,17 @@ class SettingsFragment : FormFragment() {
         }
         app.addView(updateAction, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         renderUpdate(UpdateManager.state)
+
+        toggle(app, R.string.background_run, Background.isExempt(ctx)) { Background.request(ctx) }
+        label(app, R.string.background_hint).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
+        val logButton = android.widget.Button(ctx, null, 0, R.style.CastPocket_PrimaryButton).apply {
+            setText(R.string.copy_log)
+            setOnClickListener {
+                val ok = Background.copyLog(ctx)
+                android.widget.Toast.makeText(ctx, if (ok) R.string.copy_log_done else R.string.copy_log_fail, android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+        app.addView(logButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
     }
 
     // --- Güncelleme (Uygulama bölümü) ---

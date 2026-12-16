@@ -144,6 +144,11 @@ class HomeFragment : Fragment() {
             Toast.makeText(ctx, R.string.server_scheme_bad, Toast.LENGTH_LONG).show()
             return
         }
+        // Samsung vb. arka planda kapatmasın: ilk yayında bir kez pil izni sor.
+        if (Background.askOnce(ctx)) {
+            Toast.makeText(ctx, R.string.battery_then_start, Toast.LENGTH_LONG).show()
+            return
+        }
         val needed = mutableListOf<String>()
         if (settings.audio != AudioMode.INTERNAL && !has(Manifest.permission.RECORD_AUDIO)) {
             needed += Manifest.permission.RECORD_AUDIO

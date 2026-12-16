@@ -69,6 +69,12 @@
     <string name="sec_video">Görüntü</string>
     <string name="sec_audio">Ses</string>
     <string name="sec_app">Uygulama</string>
+    <string name="background_run">Arka planda çalışma</string>
+    <string name="background_hint">Açıkken telefon yayını pil tasarrufu için kapatmaz.</string>
+    <string name="battery_then_start">İzni verdikten sonra tekrar Yayına Başla\'ya bas.</string>
+    <string name="copy_log">Hata günlüğünü kopyala</string>
+    <string name="copy_log_done">Günlük kopyalandı. Sohbete yapıştırıp gönder.</string>
+    <string name="copy_log_fail">Günlük alınamadı.</string>
     <string name="label_resolution">Çözünürlük</string>
     <string name="label_fps">Kare hızı (fps)</string>
     <string name="label_video_bitrate">Görüntü bit hızı: %1$d kbps</string>

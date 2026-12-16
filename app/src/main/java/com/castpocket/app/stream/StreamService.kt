@@ -342,14 +342,15 @@ class StreamService : Service(), ConnectChecker {
     }
 
     // --- ConnectChecker (RootEncoder bağlantı olayları) ---
-    override fun onConnectionStarted(url: String) { publish(StreamState.Connecting) }
-    override fun onConnectionSuccess() { publish(StreamState.Live(System.currentTimeMillis(), 0)) }
+    override fun onConnectionStarted(url: String) { Log.i(TAG, "bağlanıyor: ${url.substringBefore("://")}"); publish(StreamState.Connecting) }
+    override fun onConnectionSuccess() { Log.i(TAG, "bağlandı"); publish(StreamState.Live(System.currentTimeMillis(), 0)) }
     override fun onNewBitrate(bitrate: Long) {
         stream?.let { adapter?.adaptBitrate(bitrate, it.getStreamClient().hasCongestion()) }
         val cur = state
         if (cur is StreamState.Live) publish(cur.copy(bitrate = bitrate))
     }
     override fun onConnectionFailed(reason: String) {
+        Log.w(TAG, "bağlantı hatası: $reason")
         // Otomatik yeniden bağlanma: deneme hakkı varsa 5 sn sonra tekrar dener.
         val gs = stream
         if (gs != null && StreamSettings.load(this).autoReconnect && gs.getStreamClient().reTry(5000, reason)) {
