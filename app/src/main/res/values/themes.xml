@@ -6,6 +6,9 @@
         <item name="android:windowBackground">@color/cp_obsidian</item>
         <item name="android:textColorPrimary">@color/cp_text</item>
         <item name="android:textColorSecondary">@color/cp_text_secondary</item>
+        <!-- Yazı tipleri: metin Inter, başlık Space Grotesk (@font/space_grotesk), veri JetBrains Mono (@font/jetbrains_mono) -->
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
     </style>
 
     <!-- Alt çubuktaki 52dp kare ikon butonlar -->

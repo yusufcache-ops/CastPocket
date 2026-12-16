@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Temalı ikonlar (Android 13+) için tek renkli yayın sinyali -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.232" android:scaleY="0.232" android:translateX="30.8" android:translateY="30.8">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="13" android:strokeLineCap="round"
+            android:pathData="M50.5,50.5A70,70 0,0 0,50.5 149.5M149.5,50.5A70,70 0,0 1,149.5 149.5M70.3,70.3A42,42 0,0 0,70.3 129.7M129.7,70.3A42,42 0,0 1,129.7 129.7" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M100,81a19,19 0,1 1,0 38a19,19 0,1 1,0 -38z" />
+    </group>
+</vector>
