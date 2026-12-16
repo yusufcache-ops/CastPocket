@@ -39,6 +39,9 @@ data class StreamSettings(
     /** Uzun kenar (16:9). */
     val longSide: Int get() = when (resolution) { 480 -> 854; 1080 -> 1920; else -> 1280 }
 
+    /** http(s) sunucu adresi WHIP (WebRTC) demektir. */
+    fun isWhip(): Boolean = serverUrl.trim().lowercase().let { it.startsWith("https://") || it.startsWith("http://") }
+
     /** RTMP adresi: sunucu + "/" + anahtar. */
     fun endpoint(): String {
         val base = serverUrl.trim().trimEnd('/')

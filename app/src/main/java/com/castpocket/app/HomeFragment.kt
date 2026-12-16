@@ -139,7 +139,7 @@ class HomeFragment : Fragment() {
             return
         }
         val scheme = settings.serverUrl.trim().substringBefore("://", "").lowercase()
-        if (scheme !in listOf("rtmp", "rtmps", "srt", "rtsp", "rtsps", "udp")) {
+        if (scheme !in listOf("rtmp", "rtmps", "srt", "rtsp", "rtsps", "udp", "http", "https")) {
             binding.statusText.setText(R.string.server_scheme_bad)
             Toast.makeText(ctx, R.string.server_scheme_bad, Toast.LENGTH_LONG).show()
             return

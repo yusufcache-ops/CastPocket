@@ -25,7 +25,9 @@ import com.pedro.encoder.input.sources.audio.InternalAudioSource
 import com.pedro.encoder.input.sources.audio.MicrophoneSource
 import com.pedro.encoder.input.sources.audio.MixAudioSource
 import com.pedro.encoder.input.sources.video.ScreenSource
+import com.pedro.library.base.StreamBase
 import com.pedro.library.generic.GenericStream
+import com.pedro.library.whip.WhipStream
 import com.pedro.library.util.BitrateAdapter
 import com.pedro.encoder.input.audio.CustomAudioEffect
 import com.pedro.encoder.input.gl.render.filters.`object`.ImageObjectFilterRender
@@ -91,7 +93,7 @@ class StreamService : Service(), ConnectChecker {
         }
     }
 
-    private var stream: GenericStream? = null
+    private var stream: StreamBase? = null
     private var projection: MediaProjection? = null
     private var adapter: BitrateAdapter? = null
     private var audioSource: AudioSource? = null
@@ -182,7 +184,14 @@ class StreamService : Service(), ConnectChecker {
             is InternalAudioSource -> audio.setAudioEffect(meter)
             is MixAudioSource -> audio.setAudioEffect(meter)
         }
-        val gs = GenericStream(applicationContext, this, ScreenSource(applicationContext, mp), audio)
+        // http(s) adresi = WHIP (WebRTC); anahtar Bearer token olarak gider.
+        val whip = s.isWhip()
+        val screen = ScreenSource(applicationContext, mp)
+        val gs: StreamBase = if (whip) {
+            WhipStream(applicationContext, this, screen, audio).also {
+                it.getStreamClient().setAuthorization(s.streamKey.trim().ifEmpty { null })
+            }
+        } else GenericStream(applicationContext, this, screen, audio)
         // Ekran değişmese de sabit kare hızı gönder (platformlar bunu ister).
         gs.getGlInterface().setForceRender(true, s.fps)
         val videoBps = s.videoKbps * 1000
@@ -190,7 +199,7 @@ class StreamService : Service(), ConnectChecker {
             s.longSide, s.resolution, videoBps,
             fps = s.fps, iFrameInterval = s.keyframeSec, rotation = if (s.portrait) 90 else 0
         ) && gs.prepareAudio(
-            s.sampleRate, s.stereo, s.audioKbps * 1000,
+            if (whip) 48000 else s.sampleRate, s.stereo, s.audioKbps * 1000,
             echoCanceler = s.echoCanceler, noiseSuppressor = s.noiseSuppressor
         )
         if (!ok) throw IllegalStateException(getString(R.string.stream_error_prepare))
@@ -206,7 +215,7 @@ class StreamService : Service(), ConnectChecker {
         applyOverlays(sc)
         updateFacecam(sc)
         publish(StreamState.Connecting)
-        gs.startStream(s.endpoint())
+        gs.startStream(if (whip) s.serverUrl.trim() else s.endpoint())
     }
 
     // --- Ön plan servisi türleri ve yüz kamerası ---
