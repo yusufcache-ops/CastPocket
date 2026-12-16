@@ -98,6 +98,9 @@
     <string name="label_reconnect">Bağlantı koparsa yeniden bağlan</string>
     <string name="label_reconnect_tries">Yeniden deneme sayısı</string>
     <string name="update_now">Güncelle</string>
+    <string name="update_later">Sonra</string>
+    <string name="update_whats_new">Yenilikler · %1$s</string>
+    <string name="update_no_notes">Küçük düzeltmeler ve iyileştirmeler.</string>
     <string name="update_percent">%%%1$d</string>
     <string name="update_installing">Kuruluyor…</string>
     <string name="update_while_live">Yayın bitince güncelleyebilirsin.</string>

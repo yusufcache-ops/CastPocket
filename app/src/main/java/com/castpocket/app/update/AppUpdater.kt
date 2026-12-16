@@ -46,11 +46,37 @@ object AppUpdater {
                         versionCode = code,
                         versionName = json.optString("name", tag),
                         apkUrl = a.getString("browser_download_url"),
-                        notes = json.optString("body")
+                        notes = runCatching { collectNotes() }.getOrNull() ?: json.optString("body")
                     )
                 }
             }
             return null
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /** Kullanıcının sürümünden sonraki tüm sürümlerin notlarını (yeniden eskiye) birleştirir. */
+    private fun collectNotes(): String? {
+        val conn = (URL("https://api.github.com/repos/${BuildConfig.UPDATE_REPO}/releases?per_page=50")
+            .openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000
+            readTimeout = 10_000
+            setRequestProperty("Accept", "application/vnd.github+json")
+        }
+        try {
+            if (conn.responseCode != 200) return null
+            val arr = org.json.JSONArray(conn.inputStream.bufferedReader().use { it.readText() })
+            val parts = mutableListOf<Pair<Int, String>>()
+            for (i in 0 until arr.length()) {
+                val r = arr.getJSONObject(i)
+                val code = r.optString("tag_name").removePrefix(TAG_PREFIX).toIntOrNull() ?: continue
+                if (code <= BuildConfig.VERSION_CODE) continue
+                val body = r.optString("body").trim()
+                if (body.isNotEmpty()) parts += code to "0.1.$code\n$body"
+            }
+            if (parts.isEmpty()) return null
+            return parts.sortedByDescending { it.first }.joinToString("\n\n") { it.second }
         } finally {
             conn.disconnect()
         }

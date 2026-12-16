@@ -256,7 +256,9 @@ class HomeFragment : Fragment() {
                 android.net.Uri.parse("package:${ctx.packageName}")))
             return
         }
-        UpdateManager.install(ctx)
+        val info = (UpdateManager.state as? UpdateState.Available)?.info
+        if (info == null) { UpdateManager.install(ctx); return }
+        com.castpocket.app.update.UpdateDialog.show(ctx, info) { UpdateManager.install(ctx) }
     }
 
 }
