@@ -148,6 +148,32 @@ class ScenesFragment : FormFragment() {
             }
             label(src, R.string.facecam_hint).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
         }
+        // Sohbet kutusu (Eggarcade sohbet katmanı, yayında görünür)
+        toggle(src, R.string.label_chat, sc.chatOn) { on ->
+            if (on && !android.provider.Settings.canDrawOverlays(ctx)) {
+                android.widget.Toast.makeText(ctx, R.string.facecam_overlay_needed, android.widget.Toast.LENGTH_LONG).show()
+                startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    android.net.Uri.parse("package:${ctx.packageName}")))
+            }
+            updateScene(sc.copy(chatOn = on), overlays = false)
+            StreamService.applyChat(ctx)
+            build()
+        }
+        if (sc.chatOn) {
+            label(src, R.string.label_chat_url)
+            input(src, sc.chatUrl, R.string.hint_chat_url, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI) {
+                updateScene(sc.copy(chatUrl = it.trim()), overlays = false)
+                StreamService.applyChat(ctx)
+            }
+            label(src, R.string.label_logo_size)
+            val cw = listOf(180, 240, 300)
+            chips(src, listOf(getString(R.string.size_s), getString(R.string.size_m), getString(R.string.size_l)),
+                cw.indexOf(sc.chatWidth).coerceAtLeast(1)) {
+                updateScene(sc.copy(chatWidth = cw[it]), overlays = false)
+                StreamService.applyChat(ctx)
+            }
+            label(src, R.string.chat_hint).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
+        }
         if (st.audio != AudioMode.INTERNAL) {
             sourceRow(src, R.string.source_mic, 0xFF34D399.toInt(), sc.micMuted) { updateScene(sc.copy(micMuted = it), overlays = false) }
         }

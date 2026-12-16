@@ -147,6 +147,10 @@
     <string name="label_transition">Geçiş</string>
     <string name="transition_fade">Yumuşak</string>
     <string name="transition_cut">Kes</string>
+    <string name="label_chat">Sohbet kutusu</string>
+    <string name="label_chat_url">Sohbet katmanı adresi</string>
+    <string name="hint_chat_url">https://eggarcade.org/web/…</string>
+    <string name="chat_hint">Adresi Eggarcade > Yayın Stüdyosu > Sohbet katmanı > \"Adresi kopyala\" ile al; arka planı \"Şeffaf\" seç. Kutu yayında görünür, parmağınla sürükleyebilirsin.</string>
     <string name="label_logo">Logo / resim</string>
     <string name="logo_pick">Galeriden resim seç</string>
     <string name="logo_change">Resmi değiştir</string>

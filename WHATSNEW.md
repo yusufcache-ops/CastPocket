@@ -1,2 +1,1 @@
-• Uygulama artık sadece Eggarcade için: Ayarlar'da sadece yayın anahtarını giriyorsun. Diğer platformlar ve "Aynı anda yayın" kaldırıldı.
-• Önizleme: Yayın veya kayıt sırasında ana sayfada izleyicilerin gördüğü görüntü gösteriliyor.
+• Sohbet kutusu: Sahne ve Ses > Kaynaklar > Sohbet kutusu. Eggarcade'in sohbet katmanı adresini yapıştır; sohbet yayında görünür, sürükleyebilirsin.

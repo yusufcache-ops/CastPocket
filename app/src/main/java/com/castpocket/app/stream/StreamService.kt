@@ -71,6 +71,9 @@ class StreamService : Service(), ConnectChecker {
         /** Yayın sırasında yüz kamerasını açar/kapatır (uygulama öndeyken çağrılmalı). */
         fun applyFacecam(context: Context) { main.post { instance?.updateFacecam(SceneSettings.load(context)) } }
 
+        /** Yayın sırasında sohbet kutusunu açar/kapatır/günceller. */
+        fun applyChat(context: Context) { main.post { instance?.updateChat(SceneSettings.load(context)) } }
+
         /** Yayın sırasında ses seviyelerini ve susturmayı günceller. */
         fun applyAudio(context: Context) {
             main.post { instance?.applyAudioLevels(StreamSettings.load(context), SceneSettings.load(context)) }
@@ -235,6 +238,7 @@ class StreamService : Service(), ConnectChecker {
         applyAudioLevels(s, sc)
         applyOverlays(sc)
         updateFacecam(sc)
+        updateChat(sc)
         if (recordOnly) {
             if (!startRecording()) throw IllegalStateException(getString(R.string.record_failed))
             publish(StreamState.Live(System.currentTimeMillis(), 0, streaming = false, recording = true))
@@ -276,6 +280,19 @@ class StreamService : Service(), ConnectChecker {
         } else {
             facecam?.hide()
         }
+    }
+
+    // --- Sohbet kutusu (Eggarcade sohbet katmanı) ---
+
+    private var chat: ChatOverlay? = null
+
+    private fun updateChat(sc: SceneSettings) {
+        if (stream == null) return
+        val url = sc.chatUrl.trim()
+        if (sc.chatOn && url.startsWith("http") && android.provider.Settings.canDrawOverlays(this)) {
+            runCatching { (chat ?: ChatOverlay(this).also { chat = it }).show(url, sc.chatWidth) }
+                .onFailure { Log.w(TAG, "sohbet kutusu açılamadı", it) }
+        } else chat?.hide()
     }
 
     // --- Sahneler ve bindirmeler ---
@@ -440,6 +457,8 @@ class StreamService : Service(), ConnectChecker {
         stopRecording()
         facecam?.hide()
         facecam = null
+        chat?.hide()
+        chat = null
         stream?.let {
             if (it.isStreaming) it.stopStream()
             it.release()
