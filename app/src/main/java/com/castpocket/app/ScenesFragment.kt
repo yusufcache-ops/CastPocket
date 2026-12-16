@@ -53,7 +53,6 @@ class ScenesFragment : FormFragment() {
         super.onStop()
         StreamService.levelListener = null
         sc.save(ctx)
-        st.save(ctx)
     }
 
     private fun updateScene(n: SceneSettings, overlays: Boolean = true) {
@@ -63,7 +62,8 @@ class ScenesFragment : FormFragment() {
     }
 
     private fun updateStream(n: StreamSettings) {
-        st = n
+        // Sadece ses seviyelerini yaz; diğer ayarlar (anahtar, kalite) başka sayfada değişmiş olabilir.
+        st = StreamSettings.load(ctx).copy(micVolume = n.micVolume, internalVolume = n.internalVolume)
         st.save(ctx)
         StreamService.applyAudio(ctx)
     }

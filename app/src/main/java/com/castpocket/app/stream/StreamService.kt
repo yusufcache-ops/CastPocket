@@ -192,11 +192,15 @@ class StreamService : Service(), ConnectChecker {
             }
         } else GenericStream(applicationContext, this, screen, audio)
         // Ekran değişmese de sabit kare hızı gönder (platformlar bunu ister).
-        gs.getGlInterface().setForceRender(true, s.fps)
-        val videoBps = s.videoKbps * 1000
+        gs.getGlInterface().setForceRender(true, if (s.isWhip()) minOf(s.fps, 30) else s.fps)
+        // WebRTC (WHIP) izleyicileri tarayıcıda çözer: en uyumlu H.264 profili,
+        // en fazla 30 fps, sık anahtar kare ve makul bit hızı.
+        val fps = if (whip) minOf(s.fps, 30) else s.fps
+        val videoBps = (if (whip) minOf(s.videoKbps, 3000) else s.videoKbps) * 1000
         val ok = gs.prepareVideo(
             s.longSide, s.resolution, videoBps,
-            fps = s.fps, iFrameInterval = s.keyframeSec, rotation = if (s.portrait) 90 else 0
+            fps = fps, iFrameInterval = if (whip) 1 else s.keyframeSec, rotation = if (s.portrait) 90 else 0,
+            profile = if (whip) android.media.MediaCodecInfo.CodecProfileLevel.AVCProfileConstrainedBaseline else -1
         ) && gs.prepareAudio(
             if (whip) 48000 else s.sampleRate, s.stereo, s.audioKbps * 1000,
             echoCanceler = s.echoCanceler, noiseSuppressor = s.noiseSuppressor

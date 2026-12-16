@@ -58,13 +58,11 @@ class SettingsFragment : FormFragment() {
         build()
     }
 
-    override fun onPause() {
-        super.onPause()
-        s.save(ctx)
-    }
 
     private fun update(n: StreamSettings) {
-        s = n
+        // Ses seviyeleri Sahne ve Ses sayfasında değişir; onları ezme.
+        val cur = StreamSettings.load(ctx)
+        s = n.copy(micVolume = cur.micVolume, internalVolume = cur.internalVolume)
         s.save(ctx)
         StreamService.applyAudio(ctx) // yayın sürüyorsa ses seviyeleri anında değişir
     }
