@@ -77,24 +77,7 @@ class SettingsFragment : FormFragment() {
 
         // --- Temel: yayına başlamak için gereken her şey ---
         val basic = section(root, R.string.sec_stream)
-        label(basic, R.string.label_platform, top = false)
-        chips(basic, listOf("Twitch", "YouTube", "Kick", getString(R.string.platform_custom)),
-            Platform.entries.indexOf(s.platform)) { i ->
-            val p = Platform.entries[i]
-            if (p != s.platform) {
-                s.save(ctx)
-                val other = StreamSettings.load(ctx, p)
-                update(s.copy(platform = p, serverUrl = other.serverUrl, streamKey = other.streamKey))
-                build()
-            }
-        }
-        // Twitch ve YouTube adresi hazır; sadece Kick ve Özel için sunucu sorulur.
-        if (s.platform == Platform.KICK || s.platform == Platform.CUSTOM || s.serverUrl != s.platform.defaultUrl) {
-            label(basic, R.string.label_server)
-            input(basic, s.serverUrl, if (s.platform == Platform.KICK) R.string.hint_server_kick else R.string.hint_server,
-                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI) { update(s.copy(serverUrl = it.trim())) }
-        }
-        label(basic, R.string.label_key)
+        label(basic, R.string.label_key, top = false)
         val keyField = input(basic, s.streamKey, R.string.hint_key,
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD) { update(s.copy(streamKey = it.trim())) }
         toggle(basic, R.string.label_show_key, false) { show ->
@@ -117,29 +100,6 @@ class SettingsFragment : FormFragment() {
         label(basic, R.string.label_audio)
         chips(basic, listOf(getString(R.string.audio_mic), getString(R.string.audio_internal), getString(R.string.audio_mix)),
             AudioMode.entries.indexOf(s.audio)) { update(s.copy(audio = AudioMode.entries[it])) }
-
-        // --- Aynı anda ek platform ---
-        val multi = section(root, R.string.sec_multi)
-        toggle(multi, R.string.label_extra_on, s.extraOn, top = false) { update(s.copy(extraOn = it)); build() }
-        if (s.extraOn) {
-            label(multi, R.string.label_platform)
-            chips(multi, listOf("Twitch", "YouTube", "Kick", getString(R.string.platform_custom)),
-                Platform.entries.indexOf(s.extraPlatform)) { i ->
-                val p = Platform.entries[i]
-                if (p != s.extraPlatform) { update(s.copy(extraPlatform = p, extraServer = p.defaultUrl)); build() }
-            }
-            if (s.extraPlatform == Platform.KICK || s.extraPlatform == Platform.CUSTOM) {
-                label(multi, R.string.label_server)
-                input(multi, s.extraServer, R.string.hint_server, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI) {
-                    update(s.copy(extraServer = it.trim()))
-                }
-            }
-            label(multi, R.string.label_key)
-            input(multi, s.extraKey, R.string.hint_key, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD) {
-                update(s.copy(extraKey = it.trim()))
-            }
-            label(multi, R.string.extra_hint).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
-        }
 
         // --- Gelişmiş: varsayılanlar çoğu kişi için yeterli, istenirse açılır ---
         val adv = section(root, R.string.sec_advanced)
@@ -180,6 +140,10 @@ class SettingsFragment : FormFragment() {
             val tries = listOf(3, 5, 10)
             chips(adv, tries.map { it.toString() }, tries.indexOf(s.reconnectTries).coerceAtLeast(0)) {
                 update(s.copy(reconnectTries = tries[it]))
+            }
+            label(adv, R.string.label_server)
+            input(adv, s.serverUrl, R.string.hint_server, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI) {
+                update(s.copy(serverUrl = it.trim()))
             }
             label(adv, R.string.label_server_hint_adv).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
         }

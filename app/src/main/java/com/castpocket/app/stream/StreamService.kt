@@ -208,9 +208,6 @@ class StreamService : Service(), ConnectChecker {
             CpWhipStream(applicationContext, this, screen, audio).also {
                 it.getStreamClient().setAuthorization(s.streamKey.trim().ifEmpty { null })
             }
-        } else if (!recordOnly && s.extraUsable()) {
-            Log.i(TAG, "iki platforma yayın")
-            DualRtmpStream(applicationContext, this, screen, audio, s.extraEndpoint())
         } else GenericStream(applicationContext, this, screen, audio)
         // Ekran değişmese de sabit kare hızı gönder (platformlar bunu ister).
         gs.getGlInterface().setForceRender(true, if (whip) minOf(s.fps, 30) else s.fps)

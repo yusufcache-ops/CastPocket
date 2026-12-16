@@ -110,19 +110,7 @@ class HomeFragment : Fragment() {
 
     private fun showSummary() {
         val s = settings
-        val platformName = when (s.platform) {
-            Platform.TWITCH -> "Twitch"
-            Platform.YOUTUBE -> "YouTube"
-            Platform.KICK -> "Kick"
-            Platform.CUSTOM -> getString(R.string.platform_custom)
-        }
-        val extraName = if (s.extraUsable()) when (s.extraPlatform) {
-            Platform.TWITCH -> "Twitch"
-            Platform.YOUTUBE -> "YouTube"
-            Platform.KICK -> "Kick"
-            Platform.CUSTOM -> getString(R.string.platform_custom)
-        } else null
-        binding.platformChip.text = if (extraName != null) "$platformName + $extraName" else platformName
+        binding.platformChip.text = "Eggarcade"
         binding.qualityText.text = getString(R.string.quality_format, s.resolution, s.fps)
         val audio = getString(
             when (s.audio) {
@@ -167,7 +155,7 @@ class HomeFragment : Fragment() {
         }
         settings = StreamSettings.load(ctx)
         pendingRecordOnly = false
-        if (settings.serverUrl.isBlank() || (settings.streamKey.isBlank() && settings.platform != Platform.CUSTOM)) {
+        if (settings.serverUrl.isBlank() || settings.streamKey.isBlank()) {
             Toast.makeText(ctx, R.string.setup_needed, Toast.LENGTH_SHORT).show()
             (activity as? MainActivity)?.goTo(MainActivity.PAGE_SETTINGS)
             return
