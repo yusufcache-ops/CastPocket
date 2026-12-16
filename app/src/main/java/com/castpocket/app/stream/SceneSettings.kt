@@ -2,7 +2,21 @@ package com.castpocket.app.stream
 
 import android.content.Context
 
-enum class Scene { SCREEN, BRB, END }
+enum class Scene { SCREEN, BRB, END, CUSTOM }
+
+/** Kullanıcının oluşturduğu sahne: yazı, renk ve isteğe bağlı arka plan resmi. */
+data class CustomScene(val id: Int, val name: String, val text: String, val color: Int, val hasImage: Boolean = false) {
+    fun imageFile(context: Context) = java.io.File(context.filesDir, "scene_$id.png")
+
+    fun toJson() = org.json.JSONObject().put("id", id).put("name", name).put("text", text)
+        .put("color", color).put("image", hasImage)
+
+    companion object {
+        fun fromJson(o: org.json.JSONObject) = CustomScene(
+            o.getInt("id"), o.optString("name"), o.optString("text"), o.optInt("color", 0xFF6D4AFF.toInt()), o.optBoolean("image")
+        )
+    }
+}
 
 /** Sahne ve ses mikseri ayarları (yayın sırasında da değiştirilebilir). */
 data class SceneSettings(
@@ -22,7 +36,9 @@ data class SceneSettings(
     val filter: Int = 0,                // 0 yok, 1 siyah-beyaz, 2 sepya, 3 canlı renk, 4 keskin
     val chatOn: Boolean = false,
     val chatUrl: String = "",          // Eggarcade "Katman adresi"
-    val chatWidth: Int = 240            // dp: 180 / 240 / 300
+    val chatWidth: Int = 240,           // dp: 180 / 240 / 300
+    val custom: List<CustomScene> = emptyList(),
+    val activeCustom: Int = -1
 ) {
     fun save(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -43,8 +59,13 @@ data class SceneSettings(
             .putBoolean("chat_on", chatOn)
             .putString("chat_url", chatUrl)
             .putInt("chat_width", chatWidth)
+            .putString("custom_scenes", org.json.JSONArray().apply { custom.forEach { put(it.toJson()) } }.toString())
+            .putInt("active_custom", activeCustom)
             .apply()
     }
+
+    /** Yayındaki özel sahne (seçili değilse null). */
+    fun activeCustomScene(): CustomScene? = if (scene == Scene.CUSTOM) custom.firstOrNull { it.id == activeCustom } else null
 
     companion object {
         private const val PREFS = "scene"
@@ -72,7 +93,12 @@ data class SceneSettings(
                 filter = p.getInt("filter", d.filter),
                 chatOn = p.getBoolean("chat_on", d.chatOn),
                 chatUrl = p.getString("chat_url", null) ?: d.chatUrl,
-                chatWidth = p.getInt("chat_width", d.chatWidth)
+                chatWidth = p.getInt("chat_width", d.chatWidth),
+                custom = runCatching {
+                    val a = org.json.JSONArray(p.getString("custom_scenes", "[]"))
+                    (0 until a.length()).map { CustomScene.fromJson(a.getJSONObject(it)) }
+                }.getOrDefault(emptyList()),
+                activeCustom = p.getInt("active_custom", -1)
             )
         }
     }

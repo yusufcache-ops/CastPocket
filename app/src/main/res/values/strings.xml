@@ -129,7 +129,7 @@
     <string name="mute">Sustur</string>
     <string name="level_live">Yayın sesi</string>
     <string name="level_idle">Yayın başlayınca ses seviyesi burada görünür</string>
-    <string name="scene_live_hint">Yayın sırasında dokunduğun sahneye anında geçilir.</string>
+    <string name="scene_live_hint">Yayın sırasında dokunduğun sahneye anında geçilir. Kendi sahneni düzenlemek veya silmek için üstüne basılı tut.</string>
     <string name="sec_stream">Yayın</string>
     <string name="sec_advanced">Gelişmiş</string>
     <string name="label_show_advanced">Gelişmiş ayarları göster</string>
@@ -147,6 +147,15 @@
     <string name="label_transition">Geçiş</string>
     <string name="transition_fade">Yumuşak</string>
     <string name="transition_cut">Kes</string>
+    <string name="scene_add">Sahne ekle</string>
+    <string name="custom_edit">Sahneyi düzenle</string>
+    <string name="custom_name">Sahne adı</string>
+    <string name="custom_text">Ekranda yazacak yazı (boş olabilir)</string>
+    <string name="custom_image_pick">Arka plan resmi seç (isteğe bağlı)</string>
+    <string name="custom_image_change">Resmi değiştir</string>
+    <string name="custom_save">Kaydet</string>
+    <string name="custom_delete">Sil</string>
+    <string name="custom_default_name">Sahne %1$d</string>
     <string name="label_chat">Sohbet kutusu</string>
     <string name="label_chat_url">Sohbet katmanı adresi</string>
     <string name="hint_chat_url">https://eggarcade.org/web/…</string>

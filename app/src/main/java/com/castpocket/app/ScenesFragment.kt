@@ -6,6 +6,7 @@ import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -13,6 +14,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.castpocket.app.databinding.FragmentScenesBinding
 import com.castpocket.app.stream.AudioMode
+import com.castpocket.app.stream.CustomScene
 import com.castpocket.app.stream.Scene
 import com.castpocket.app.stream.SceneSettings
 import com.castpocket.app.stream.StreamService
@@ -74,24 +76,33 @@ class ScenesFragment : FormFragment() {
 
         // Sahneler (2x2 ızgara)
         val scenes = section(root, R.string.sec_scenes)
-        val items = listOf(
-            Triple(Scene.SCREEN, R.string.scene_screen, intArrayOf(0xFF0F172A.toInt(), 0xFF6D4AFF.toInt())),
-            Triple(Scene.BRB, R.string.scene_brb, intArrayOf(0xFFE11D48.toInt(), 0xFFFBBF24.toInt())),
-            Triple(Scene.END, R.string.scene_end, intArrayOf(0xFF0F0F1C.toInt(), 0xFF34D399.toInt()))
-        )
+        // Hazır sahneler + kullanıcının sahneleri + "Sahne ekle"
+        val cards = mutableListOf<View>()
+        cards += sceneCard(getString(R.string.scene_screen), intArrayOf(0xFF0F172A.toInt(), 0xFF6D4AFF.toInt()), sc.scene == Scene.SCREEN) {
+            updateScene(sc.copy(scene = Scene.SCREEN)); build() }
+        cards += sceneCard(getString(R.string.scene_brb), intArrayOf(0xFFE11D48.toInt(), 0xFFFBBF24.toInt()), sc.scene == Scene.BRB) {
+            updateScene(sc.copy(scene = Scene.BRB)); build() }
+        cards += sceneCard(getString(R.string.scene_end), intArrayOf(0xFF0F0F1C.toInt(), 0xFF34D399.toInt()), sc.scene == Scene.END) {
+            updateScene(sc.copy(scene = Scene.END)); build() }
+        sc.custom.forEach { cs ->
+            cards += sceneCard(cs.name, intArrayOf(0xFF0F0F1C.toInt(), cs.color), sc.scene == Scene.CUSTOM && sc.activeCustom == cs.id,
+                onLong = { editCustomScene(cs) }) {
+                updateScene(sc.copy(scene = Scene.CUSTOM, activeCustom = cs.id)); build() }
+        }
+        cards += sceneCard(getString(R.string.scene_add), null, false) { editCustomScene(null) }
         var row: LinearLayout? = null
-        items.forEachIndexed { i, (scene, name, colors) ->
+        cards.forEachIndexed { i, card ->
             if (i % 2 == 0) {
                 row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
                 scenes.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     if (i > 0) topMargin = dp(10)
                 })
             }
-            row!!.addView(sceneCard(scene, name, colors), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            row!!.addView(card, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                 if (i % 2 == 0) marginEnd = dp(10)
             })
         }
-        if (items.size % 2 == 1) row!!.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+        if (cards.size % 2 == 1) row!!.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
         label(scenes, R.string.scene_live_hint).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
         label(scenes, R.string.label_filter)
         chips(scenes, listOf(getString(R.string.filter_none), getString(R.string.filter_grey), getString(R.string.filter_sepia),
@@ -285,31 +296,106 @@ class ScenesFragment : FormFragment() {
         }
     }
 
-    private fun sceneCard(scene: Scene, name: Int, colors: IntArray): View {
+    private fun sceneCard(name: String, colors: IntArray?, selected: Boolean, onLong: (() -> Unit)? = null, onClick: () -> Unit): View {
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.bg_scene_card)
             setPadding(dp(8), dp(8), dp(8), dp(10))
-            isSelected = sc.scene == scene
+            isSelected = selected
             isClickable = true
-            contentDescription = getString(name)
-            setOnClickListener {
-                updateScene(sc.copy(scene = scene))
-                build()
-            }
+            contentDescription = name
+            setOnClickListener { onClick() }
+            if (onLong != null) setOnLongClickListener { onLong(); true }
         }
-        card.addView(View(ctx).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, colors).apply { cornerRadius = dp(12).toFloat() }
+        card.addView(TextView(ctx).apply {
+            if (colors != null) background = GradientDrawable(GradientDrawable.Orientation.TL_BR, colors).apply { cornerRadius = dp(12).toFloat() }
+            else { setBackgroundResource(R.drawable.bg_chip_dashed); text = "+"; textSize = 26f; gravity = Gravity.CENTER
+                setTextColor(ContextCompat.getColor(context, R.color.cp_text_muted)) }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(60)))
         card.addView(TextView(ctx).apply {
-            setText(name)
+            text = name
             setTextColor(ContextCompat.getColor(context, R.color.cp_text))
             textSize = 14f
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setPadding(dp(4), dp(8), 0, 0)
         })
         return card
     }
+
+    // --- Özel sahne: ekle / düzenle / sil ---
+
+    private val sceneColors = intArrayOf(0xFF6D4AFF.toInt(), 0xFFE11D48.toInt(), 0xFF34D399.toInt(), 0xFF22D3EE.toInt(), 0xFFF97316.toInt())
+    private var pickingFor: ((android.net.Uri) -> Unit)? = null
+
+    private val pickSceneImage = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()
+    ) { uri -> if (uri != null) pickingFor?.invoke(uri); pickingFor = null }
+
+    private fun editCustomScene(existing: CustomScene?) {
+        val id = existing?.id ?: ((sc.custom.maxOfOrNull { it.id } ?: 0) + 1)
+        var color = existing?.color ?: sceneColors[0]
+        var hasImage = existing?.hasImage ?: false
+        val form = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
+        val name = EditText(ctx).apply { setHint(R.string.custom_name); setText(existing?.name ?: ""); isSingleLine = true }
+        val text = EditText(ctx).apply { setHint(R.string.custom_text); setText(existing?.text ?: "") }
+        form.addView(name); form.addView(text)
+        val colorRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(12), 0, dp(4)) }
+        val swatches = sceneColors.map { c ->
+            View(ctx).apply {
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(c) }
+                alpha = if (c == color) 1f else 0.35f
+            }
+        }
+        swatches.forEachIndexed { i, v ->
+            v.setOnClickListener { color = sceneColors[i]; swatches.forEachIndexed { j, o -> o.alpha = if (j == i) 1f else 0.35f } }
+            colorRow.addView(v, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(10) })
+        }
+        form.addView(colorRow)
+        val img = android.widget.Button(ctx, null, 0, R.style.CastPocket_SecondaryButton).apply {
+            setText(if (hasImage) R.string.custom_image_change else R.string.custom_image_pick)
+        }
+        img.setOnClickListener {
+            pickingFor = { uri ->
+                if (saveImage(uri, java.io.File(ctx.filesDir, "scene_$id.png"), 1920)) { hasImage = true; img.setText(R.string.custom_image_change) }
+            }
+            pickSceneImage.launch(androidx.activity.result.PickVisualMediaRequest(
+                androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+        form.addView(img, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+
+        val b = androidx.appcompat.app.AlertDialog.Builder(ctx)
+            .setTitle(if (existing == null) R.string.scene_add else R.string.custom_edit)
+            .setView(form)
+            .setPositiveButton(R.string.custom_save) { _, _ ->
+                val n = name.text.toString().trim().ifEmpty { getString(R.string.custom_default_name, id) }
+                val cs = CustomScene(id, n, text.text.toString().trim(), color, hasImage)
+                val list = sc.custom.filter { it.id != id } + cs
+                updateScene(sc.copy(custom = list.sortedBy { it.id }))
+                build()
+            }
+            .setNegativeButton(R.string.update_later, null)
+        if (existing != null) b.setNeutralButton(R.string.custom_delete) { _, _ ->
+            existing.imageFile(ctx).delete()
+            val wasActive = sc.scene == Scene.CUSTOM && sc.activeCustom == id
+            updateScene(sc.copy(custom = sc.custom.filter { it.id != id },
+                scene = if (wasActive) Scene.SCREEN else sc.scene, activeCustom = if (wasActive) -1 else sc.activeCustom))
+            build()
+        }
+        b.show()
+    }
+
+    private fun saveImage(uri: android.net.Uri, file: java.io.File, maxSide: Int): Boolean = runCatching {
+        val src = android.graphics.ImageDecoder.createSource(ctx.contentResolver, uri)
+        val bmp = android.graphics.ImageDecoder.decodeBitmap(src) { dec, info, _ ->
+            val max = maxOf(info.size.width, info.size.height)
+            if (max > maxSide) dec.setTargetSize(info.size.width * maxSide / max, info.size.height * maxSide / max)
+            dec.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+        file.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        true
+    }.getOrDefault(false)
 
     /** Tasarımdaki kaynak satırı: renkli nokta, ad, tür, susturma butonu. */
     private fun sourceRow(parent: LinearLayout, name: Int, dot: Int, muted: Boolean, onMute: (Boolean) -> Unit) {

@@ -299,7 +299,7 @@ class StreamService : Service(), ConnectChecker {
 
     private var cardFilter: ImageObjectFilterRender? = null
     private var bannerFilter: ImageObjectFilterRender? = null
-    private var lastScene: Scene? = null
+    private var lastScene: String? = null
     private var cardBitmap: android.graphics.Bitmap? = null
     private val fadeHandler = Handler(Looper.getMainLooper())
 
@@ -321,8 +321,9 @@ class StreamService : Service(), ConnectChecker {
         gl.clearFilters()
         val prevScene = lastScene
         val prevCard = cardBitmap
-        lastScene = sc.scene
-        val animate = sc.fade && prevScene != null && prevScene != sc.scene
+        lastScene = sceneKey
+        val sceneKey = if (sc.scene == Scene.CUSTOM) "c${sc.activeCustom}" else sc.scene.name
+        val animate = sc.fade && prevScene != null && prevScene != sceneKey
         cardFilter = null
         cardBitmap = null
         // Görüntü filtresi önce: bindirmeler (yazı, logo, kart) filtreden etkilenmez.
@@ -362,10 +363,16 @@ class StreamService : Service(), ConnectChecker {
                 }
             }
         }
-        if (sc.scene != Scene.SCREEN) {
-            val text = if (sc.scene == Scene.BRB) sc.brbText else sc.endText
-            val accent = if (sc.scene == Scene.BRB) 0xFFE11D48.toInt() else 0xFF34D399.toInt()
-            val bmp = OverlayArt.card(this, text, streamW, streamH, accent)
+        val custom = sc.activeCustomScene()
+        if (sc.scene == Scene.BRB || sc.scene == Scene.END || custom != null) {
+            val bmp = if (custom != null) {
+                val img = if (custom.hasImage) android.graphics.BitmapFactory.decodeFile(custom.imageFile(this).absolutePath) else null
+                OverlayArt.customCard(this, custom.text, streamW, streamH, custom.color, img)
+            } else {
+                val text = if (sc.scene == Scene.BRB) sc.brbText else sc.endText
+                val accent = if (sc.scene == Scene.BRB) 0xFFE11D48.toInt() else 0xFF34D399.toInt()
+                OverlayArt.card(this, text, streamW, streamH, accent)
+            }
             cardBitmap = bmp
             // Kartlar arası geçişte eski kart altta kalır, yenisi üstünde belirir.
             val under = if (animate && prevCard != null) fullScreen(gl, prevCard) else null

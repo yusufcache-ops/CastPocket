@@ -41,6 +41,35 @@ object OverlayArt {
         return bmp
     }
 
+    /** Özel sahne: resim varsa ekranı dolduracak şekilde kırpılıp karartılır, üstüne yazı. */
+    fun customCard(context: Context, text: String, w: Int, h: Int, accent: Int, image: Bitmap?): Bitmap {
+        if (image == null) return card(context, text, w, h, accent)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val scale = maxOf(w.toFloat() / image.width, h.toFloat() / image.height)
+        val dw = image.width * scale; val dh = image.height * scale
+        c.drawBitmap(image, null, android.graphics.RectF((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2),
+            Paint(Paint.FILTER_BITMAP_FLAG))
+        if (text.isNotBlank()) {
+            c.drawColor(Color.argb(90, 0, 0, 0))
+            val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = minOf(w, h) * 0.085f
+                typeface = ResourcesCompat.getFont(context, R.font.space_grotesk)
+                isFakeBoldText = true
+                setShadowLayer(12f, 0f, 2f, Color.BLACK)
+            }
+            val maxW = (w * 0.8f).toInt()
+            val layout = StaticLayout.Builder.obtain(text, 0, text.length, tp, maxW)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER).build()
+            c.save()
+            c.translate((w - maxW) / 2f, (h - layout.height) / 2f)
+            layout.draw(c)
+            c.restore()
+        }
+        return bmp
+    }
+
     /** Sol üstte cam görünümlü yazı bandı. Döner: bitmap. */
     fun banner(context: Context, text: String, streamW: Int, streamH: Int): Bitmap {
         val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
