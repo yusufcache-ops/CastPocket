@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tüm renkler burada. Tema tasarımı gelince sadece bu dosya ve themes.xml değişecek. -->
+<resources>
+    <color name="cp_primary">#FF6A3DE8</color>
+    <color name="cp_on_primary">#FFFFFFFF</color>
+    <color name="cp_background">#FF101014</color>
+    <color name="cp_surface">#CC1C1C22</color>
+    <color name="cp_on_surface">#FFECECF1</color>
+    <color name="cp_meter">#FF3DDC84</color>
+    <color name="cp_meter_track">#33FFFFFF</color>
+</resources>

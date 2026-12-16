@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CastPocket" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@color/cp_primary</item>
+        <item name="colorAccent">@color/cp_primary</item>
+        <item name="android:windowBackground">@color/cp_background</item>
+        <item name="android:textColorPrimary">@color/cp_on_surface</item>
+        <item name="android:statusBarColor">@color/cp_background</item>
+    </style>
+</resources>

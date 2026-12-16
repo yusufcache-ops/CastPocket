@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CastPocket</string>
+    <string name="switch_camera">Kamerayı çevir</string>
+    <string name="mic_on">Mikrofon: açık</string>
+    <string name="mic_off">Mikrofon: kapalı</string>
+    <string name="mic_unavailable">Mikrofon izni yok</string>
+    <string name="permission_needed">CastPocket\'in çalışması için kamera izni gerekli.</string>
+    <string name="grant_permission">İzin ver</string>
+    <string name="open_settings">Ayarları aç</string>
+    <string name="camera_error">Kamera açılamadı</string>
+</resources>
