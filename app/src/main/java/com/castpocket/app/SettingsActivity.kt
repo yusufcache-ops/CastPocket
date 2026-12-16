@@ -63,14 +63,16 @@ class SettingsActivity : FormActivity() {
 
     // --- Ekranı kur ---
 
+    private var showAdvanced = false
+
     private fun build() {
         val root = binding.sections
         root.removeAllViews()
 
-        // Bağlantı
-        val conn = section(root, R.string.sec_connection)
-        label(conn, R.string.label_platform, top = false)
-        chips(conn, listOf("Twitch", "YouTube", "Kick", getString(R.string.platform_custom)),
+        // --- Temel: yayına başlamak için gereken her şey ---
+        val basic = section(root, R.string.sec_stream)
+        label(basic, R.string.label_platform, top = false)
+        chips(basic, listOf("Twitch", "YouTube", "Kick", getString(R.string.platform_custom)),
             Platform.entries.indexOf(s.platform)) { i ->
             val p = Platform.entries[i]
             if (p != s.platform) {
@@ -80,91 +82,78 @@ class SettingsActivity : FormActivity() {
                 build()
             }
         }
-        label(conn, R.string.label_server)
-        input(conn, s.serverUrl, if (s.platform == Platform.KICK) R.string.hint_server_kick else R.string.hint_server,
-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI) { update(s.copy(serverUrl = it.trim())) }
-        label(conn, R.string.label_key)
-        val keyField = input(conn, s.streamKey, R.string.hint_key,
+        // Twitch ve YouTube adresi hazır; sadece Kick ve Özel için sunucu sorulur.
+        if (s.platform == Platform.KICK || s.platform == Platform.CUSTOM || s.serverUrl != s.platform.defaultUrl) {
+            label(basic, R.string.label_server)
+            input(basic, s.serverUrl, if (s.platform == Platform.KICK) R.string.hint_server_kick else R.string.hint_server,
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI) { update(s.copy(serverUrl = it.trim())) }
+        }
+        label(basic, R.string.label_key)
+        val keyField = input(basic, s.streamKey, R.string.hint_key,
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD) { update(s.copy(streamKey = it.trim())) }
-        toggle(conn, R.string.label_show_key, false) { show ->
+        toggle(basic, R.string.label_show_key, false) { show ->
             val sel = keyField.selectionEnd
             keyField.inputType = InputType.TYPE_CLASS_TEXT or
                 if (show) InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD else InputType.TYPE_TEXT_VARIATION_PASSWORD
             keyField.setSelection(sel.coerceAtLeast(0))
         }
-        toggle(conn, R.string.label_reconnect, s.autoReconnect) { update(s.copy(autoReconnect = it)) }
-        label(conn, R.string.label_reconnect_tries)
-        val tries = listOf(3, 5, 10)
-        chips(conn, tries.map { it.toString() }, tries.indexOf(s.reconnectTries).coerceAtLeast(0)) {
-            update(s.copy(reconnectTries = tries[it]))
-        }
-
-        // Görüntü
-        val video = section(root, R.string.sec_video)
-        lateinit var bitrateSlider: SeekBar
-        lateinit var bitrateLabel: TextView
-        fun refreshBitrate() {
-            val rec = StreamSettings.recommendedKbps(s.resolution, s.fps)
-            update(s.copy(videoKbps = rec))
-            bitrateSlider.progress = (rec - MIN_KBPS) / STEP_KBPS
-            bitrateLabel.text = getString(R.string.label_video_bitrate, rec)
-        }
-        label(video, R.string.label_resolution, top = false)
+        label(basic, R.string.label_quality)
         val resList = listOf(480, 720, 1080)
-        chips(video, resList.map { "${it}p" }, resList.indexOf(s.resolution).coerceAtLeast(1)) {
-            update(s.copy(resolution = resList[it])); refreshBitrate()
+        chips(basic, listOf(getString(R.string.q_low), getString(R.string.q_mid), getString(R.string.q_high)),
+            resList.indexOf(s.resolution).coerceAtLeast(1)) {
+            update(s.copy(resolution = resList[it], videoKbps = StreamSettings.recommendedKbps(resList[it], s.fps)))
+            if (showAdvanced) build()
         }
-        label(video, R.string.label_fps)
-        val fpsList = listOf(24, 30, 60)
-        chips(video, fpsList.map { it.toString() }, fpsList.indexOf(s.fps).coerceAtLeast(1)) {
-            update(s.copy(fps = fpsList[it])); refreshBitrate()
-        }
-        bitrateLabel = label(video, 0)
-        bitrateLabel.text = getString(R.string.label_video_bitrate, s.videoKbps)
-        bitrateSlider = slider(video, (MAX_KBPS - MIN_KBPS) / STEP_KBPS, (s.videoKbps - MIN_KBPS) / STEP_KBPS) { v ->
-            val kbps = MIN_KBPS + v * STEP_KBPS
-            bitrateLabel.text = getString(R.string.label_video_bitrate, kbps)
-            update(s.copy(videoKbps = kbps))
-        }
-        label(video, R.string.label_keyframe)
-        val kf = listOf(1, 2, 4)
-        chips(video, kf.map { it.toString() }, kf.indexOf(s.keyframeSec).coerceAtLeast(1)) { update(s.copy(keyframeSec = kf[it])) }
-        label(video, R.string.label_orientation)
-        chips(video, listOf(getString(R.string.portrait), getString(R.string.landscape)), if (s.portrait) 0 else 1) {
+        label(basic, R.string.label_orientation)
+        chips(basic, listOf(getString(R.string.portrait), getString(R.string.landscape)), if (s.portrait) 0 else 1) {
             update(s.copy(portrait = it == 0))
         }
-        toggle(video, R.string.label_adaptive, s.adaptiveBitrate) { update(s.copy(adaptiveBitrate = it)) }
+        label(basic, R.string.label_audio)
+        chips(basic, listOf(getString(R.string.audio_mic), getString(R.string.audio_internal), getString(R.string.audio_mix)),
+            AudioMode.entries.indexOf(s.audio)) { update(s.copy(audio = AudioMode.entries[it])) }
 
-        // Ses
-        val audio = section(root, R.string.sec_audio)
-        label(audio, R.string.label_audio, top = false)
-        chips(audio, listOf(getString(R.string.audio_mic), getString(R.string.audio_internal), getString(R.string.audio_mix)),
-            AudioMode.entries.indexOf(s.audio)) { update(s.copy(audio = AudioMode.entries[it])); build() }
-        if (s.audio != AudioMode.INTERNAL) {
-            val micLabel = label(audio, 0)
-            micLabel.text = getString(R.string.label_mic_volume, s.micVolume)
-            slider(audio, 20, s.micVolume / 10) { v ->
-                micLabel.text = getString(R.string.label_mic_volume, v * 10)
-                update(s.copy(micVolume = v * 10))
+        // --- Gelişmiş: varsayılanlar çoğu kişi için yeterli, istenirse açılır ---
+        val adv = section(root, R.string.sec_advanced)
+        toggle(adv, R.string.label_show_advanced, showAdvanced, top = false) { showAdvanced = it; build() }
+        if (showAdvanced) {
+            label(adv, R.string.label_fps)
+            val fpsList = listOf(24, 30, 60)
+            lateinit var bitrateSlider: SeekBar
+            lateinit var bitrateLabel: TextView
+            chips(adv, fpsList.map { it.toString() }, fpsList.indexOf(s.fps).coerceAtLeast(1)) {
+                val rec = StreamSettings.recommendedKbps(s.resolution, fpsList[it])
+                update(s.copy(fps = fpsList[it], videoKbps = rec))
+                bitrateSlider.progress = (rec - MIN_KBPS) / STEP_KBPS
+                bitrateLabel.text = getString(R.string.label_video_bitrate, rec)
             }
-        }
-        if (s.audio == AudioMode.MIX) {
-            val inLabel = label(audio, 0)
-            inLabel.text = getString(R.string.label_internal_volume, s.internalVolume)
-            slider(audio, 20, s.internalVolume / 10) { v ->
-                inLabel.text = getString(R.string.label_internal_volume, v * 10)
-                update(s.copy(internalVolume = v * 10))
+            bitrateLabel = label(adv, 0)
+            bitrateLabel.text = getString(R.string.label_video_bitrate, s.videoKbps)
+            bitrateSlider = slider(adv, (MAX_KBPS - MIN_KBPS) / STEP_KBPS, (s.videoKbps - MIN_KBPS) / STEP_KBPS) { v ->
+                val kbps = MIN_KBPS + v * STEP_KBPS
+                bitrateLabel.text = getString(R.string.label_video_bitrate, kbps)
+                update(s.copy(videoKbps = kbps))
             }
+            label(adv, R.string.label_keyframe)
+            val kf = listOf(1, 2, 4)
+            chips(adv, kf.map { it.toString() }, kf.indexOf(s.keyframeSec).coerceAtLeast(1)) { update(s.copy(keyframeSec = kf[it])) }
+            toggle(adv, R.string.label_adaptive, s.adaptiveBitrate) { update(s.copy(adaptiveBitrate = it)) }
+            label(adv, R.string.label_audio_bitrate)
+            val ab = listOf(96, 128, 160, 192, 320)
+            chips(adv, ab.map { it.toString() }, ab.indexOf(s.audioKbps).coerceAtLeast(2)) { update(s.copy(audioKbps = ab[it])) }
+            label(adv, R.string.label_sample_rate)
+            val sr = listOf(44_100, 48_000)
+            chips(adv, listOf("44.1 kHz", "48 kHz"), sr.indexOf(s.sampleRate).coerceAtLeast(1)) { update(s.copy(sampleRate = sr[it])) }
+            toggle(adv, R.string.label_stereo, s.stereo) { update(s.copy(stereo = it)) }
+            toggle(adv, R.string.label_echo, s.echoCanceler) { update(s.copy(echoCanceler = it)) }
+            toggle(adv, R.string.label_noise, s.noiseSuppressor) { update(s.copy(noiseSuppressor = it)) }
+            toggle(adv, R.string.label_reconnect, s.autoReconnect) { update(s.copy(autoReconnect = it)) }
+            label(adv, R.string.label_reconnect_tries)
+            val tries = listOf(3, 5, 10)
+            chips(adv, tries.map { it.toString() }, tries.indexOf(s.reconnectTries).coerceAtLeast(0)) {
+                update(s.copy(reconnectTries = tries[it]))
+            }
+            label(adv, R.string.label_server_hint_adv).setTextColor(ContextCompat.getColor(this, R.color.cp_text_muted))
         }
-        label(audio, R.string.label_audio_bitrate)
-        val ab = listOf(96, 128, 160, 192, 320)
-        chips(audio, ab.map { it.toString() }, ab.indexOf(s.audioKbps).coerceAtLeast(2)) { update(s.copy(audioKbps = ab[it])) }
-        label(audio, R.string.label_sample_rate)
-        val sr = listOf(44_100, 48_000)
-        chips(audio, listOf("44.1 kHz", "48 kHz"), sr.indexOf(s.sampleRate).coerceAtLeast(1)) { update(s.copy(sampleRate = sr[it])) }
-        toggle(audio, R.string.label_stereo, s.stereo) { update(s.copy(stereo = it)) }
-        toggle(audio, R.string.label_echo, s.echoCanceler) { update(s.copy(echoCanceler = it)) }
-        toggle(audio, R.string.label_noise, s.noiseSuppressor) { update(s.copy(noiseSuppressor = it)) }
 
         // Uygulama
         val app = section(root, R.string.sec_app)

@@ -45,6 +45,35 @@
         <item name="android:tint">@color/cp_text_secondary</item>
     </style>
 
+    <!-- Alt menü sekmesi (ikon + yazı) -->
+    <style name="CastPocket.NavTab" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">54dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:background">@drawable/bg_nav_item</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="CastPocket.NavIcon" parent="">
+        <item name="android:layout_width">22dp</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:tint">@color/nav_tint</item>
+        <item name="android:duplicateParentState">true</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+    <style name="CastPocket.NavText" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/nav_tint</item>
+        <item name="android:duplicateParentState">true</item>
+    </style>
+
     <!-- Küçük istatistik kartı -->
     <style name="CastPocket.StatCard" parent="">
         <item name="android:layout_width">0dp</item>

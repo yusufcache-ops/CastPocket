@@ -16,6 +16,8 @@
     <string name="quality_format">%1$dp · %2$d fps</string>
     <string name="nav_home">Ana sayfa</string>
     <string name="nav_scenes">Sahneler</string>
+    <string name="nav_scenes_audio">Sahne ve Ses</string>
+    <string name="nav_settings">Ayarlar</string>
     <string name="nav_audio">Ses</string>
     <string name="coming_soon">Bu bölüm sonraki güncellemede gelecek</string>
     <string name="settings_title">Yayın ayarları</string>
@@ -109,4 +111,18 @@
     <string name="level_live">Yayın sesi</string>
     <string name="level_idle">Yayın başlayınca ses seviyesi burada görünür</string>
     <string name="scene_live_hint">Yayın sırasında dokunduğun sahneye anında geçilir.</string>
+    <string name="sec_stream">Yayın</string>
+    <string name="sec_advanced">Gelişmiş</string>
+    <string name="label_show_advanced">Gelişmiş ayarları göster</string>
+    <string name="q_low">Düşük 480p</string>
+    <string name="q_mid">Orta 720p</string>
+    <string name="q_high">Yüksek 1080p</string>
+    <string name="label_server_hint_adv">Ses seviyeleri "Sahne ve Ses" ekranında.</string>
+    <string name="label_facecam">Yüz kamerası</string>
+    <string name="label_facecam_size">Kamera boyutu</string>
+    <string name="size_s">Küçük</string>
+    <string name="size_m">Orta</string>
+    <string name="size_l">Büyük</string>
+    <string name="facecam_hint">Yayın sırasında ekranın üstünde yuvarlak pencere olarak görünür, parmağınla sürükleyebilirsin.</string>
+    <string name="facecam_overlay_needed">Yüz kamerası için CastPocket\'e \"diğer uygulamaların üzerinde göster\" izni ver.</string>
 </resources>

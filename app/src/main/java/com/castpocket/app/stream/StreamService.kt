@@ -66,6 +66,9 @@ class StreamService : Service(), ConnectChecker {
         /** Yayın sırasında sahneyi / bindirmeleri günceller. */
         fun applyScene(context: Context) { main.post { instance?.applyOverlays(SceneSettings.load(context)) } }
 
+        /** Yayın sırasında yüz kamerasını açar/kapatır (uygulama öndeyken çağrılmalı). */
+        fun applyFacecam(context: Context) { main.post { instance?.updateFacecam(SceneSettings.load(context)) } }
+
         /** Yayın sırasında ses seviyelerini ve susturmayı günceller. */
         fun applyAudio(context: Context) {
             main.post { instance?.applyAudioLevels(StreamSettings.load(context), SceneSettings.load(context)) }
@@ -122,9 +125,8 @@ class StreamService : Service(), ConnectChecker {
             android.content.pm.PackageManager.PERMISSION_GRANTED
         val audioMode = if (micAllowed) settings.audio else AudioMode.INTERNAL
 
-        var fgsType = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
-        if (audioMode != AudioMode.INTERNAL) fgsType = fgsType or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-        ServiceCompat.startForeground(this, NOTIFY_ID, buildNotification(), fgsType)
+        micInFgs = audioMode != AudioMode.INTERNAL
+        startFg(withCamera = facecamAllowed(SceneSettings.load(this)))
 
         try {
             startStreaming(resultCode, data, settings, audioMode)
@@ -202,8 +204,43 @@ class StreamService : Service(), ConnectChecker {
         val sc = SceneSettings.load(this)
         applyAudioLevels(s, sc)
         applyOverlays(sc)
+        updateFacecam(sc)
         publish(StreamState.Connecting)
         gs.startStream(s.endpoint())
+    }
+
+    // --- Ön plan servisi türleri ve yüz kamerası ---
+
+    private var micInFgs = false
+    private var cameraInFgs = false
+    private var facecam: FacecamOverlay? = null
+
+    private fun startFg(withCamera: Boolean) {
+        var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+        if (micInFgs) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        if (withCamera) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
+        ServiceCompat.startForeground(this, NOTIFY_ID, buildNotification(), type)
+        cameraInFgs = withCamera
+    }
+
+    private fun facecamAllowed(sc: SceneSettings) = sc.facecamOn &&
+        android.provider.Settings.canDrawOverlays(this) &&
+        checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    private fun updateFacecam(sc: SceneSettings) {
+        if (stream == null) return
+        if (facecamAllowed(sc)) {
+            try {
+                if (!cameraInFgs) startFg(withCamera = true)
+                val f = facecam ?: FacecamOverlay(this).also { facecam = it }
+                f.hide() // boyut değişmiş olabilir
+                f.show(sc.facecamSize)
+            } catch (e: Exception) {
+                Log.w(TAG, "Yüz kamerası açılamadı", e)
+            }
+        } else {
+            facecam?.hide()
+        }
     }
 
     // --- Sahneler ve bindirmeler ---
@@ -252,6 +289,8 @@ class StreamService : Service(), ConnectChecker {
     }
 
     private fun stopEverything(keepError: Boolean = false) {
+        facecam?.hide()
+        facecam = null
         stream?.let {
             if (it.isStreaming) it.stopStream()
             it.release()
@@ -266,6 +305,7 @@ class StreamService : Service(), ConnectChecker {
 
     override fun onDestroy() {
         if (instance === this) instance = null
+        facecam?.hide()
         stream?.let { if (it.isStreaming) it.stopStream(); it.release() }
         projection?.stop()
         super.onDestroy()

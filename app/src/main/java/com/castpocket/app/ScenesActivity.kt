@@ -100,6 +100,25 @@ class ScenesActivity : FormActivity() {
         val src = section(root, R.string.sec_sources)
         toggle(src, R.string.label_banner, sc.bannerOn, top = false) { updateScene(sc.copy(bannerOn = it)) }
         input(src, sc.bannerText, R.string.hint_banner, InputType.TYPE_CLASS_TEXT) { updateScene(sc.copy(bannerText = it), overlays = false) }
+        toggle(src, R.string.label_facecam, sc.facecamOn) { on ->
+            if (on && !facecamPermissionsOk()) {
+                pendingFacecam = true
+                askFacecamPermissions()
+            } else {
+                updateScene(sc.copy(facecamOn = on), overlays = false)
+                StreamService.applyFacecam(this)
+            }
+        }
+        if (sc.facecamOn) {
+            label(src, R.string.label_facecam_size)
+            val sizes = listOf(96, 128, 168)
+            chips(src, listOf(getString(R.string.size_s), getString(R.string.size_m), getString(R.string.size_l)),
+                sizes.indexOf(sc.facecamSize).coerceAtLeast(1)) {
+                updateScene(sc.copy(facecamSize = sizes[it]), overlays = false)
+                StreamService.applyFacecam(this)
+            }
+            label(src, R.string.facecam_hint).setTextColor(ContextCompat.getColor(this, R.color.cp_text_muted))
+        }
         if (st.audio != AudioMode.INTERNAL) {
             sourceRow(src, R.string.source_mic, 0xFF34D399.toInt(), sc.micMuted) { updateScene(sc.copy(micMuted = it), overlays = false) }
         }
@@ -135,6 +154,45 @@ class ScenesActivity : FormActivity() {
             val l = label(mix, 0); l.text = getString(R.string.label_internal_volume, st.internalVolume)
             slider(mix, 20, st.internalVolume / 10) { v -> l.text = getString(R.string.label_internal_volume, v * 10); updateStream(st.copy(internalVolume = v * 10)) }
         }
+    }
+
+    // --- Yüz kamerası izinleri: kamera + diğer uygulamaların üstünde gösterme ---
+
+    private var pendingFacecam = false
+
+    private val cameraPermission = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { askFacecamPermissions() }
+
+    private fun facecamPermissionsOk() =
+        checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
+            android.provider.Settings.canDrawOverlays(this)
+
+    private fun askFacecamPermissions() {
+        when {
+            checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED ->
+                cameraPermission.launch(android.Manifest.permission.CAMERA)
+            !android.provider.Settings.canDrawOverlays(this) -> {
+                android.widget.Toast.makeText(this, R.string.facecam_overlay_needed, android.widget.Toast.LENGTH_LONG).show()
+                startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    android.net.Uri.parse("package:$packageName")))
+            }
+            else -> enablePendingFacecam()
+        }
+    }
+
+    private fun enablePendingFacecam() {
+        if (!pendingFacecam) return
+        pendingFacecam = false
+        updateScene(sc.copy(facecamOn = true), overlays = false)
+        StreamService.applyFacecam(this)
+        build()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Ayarlardan izin verilip geri dönüldüyse yüz kamerasını aç
+        if (pendingFacecam && facecamPermissionsOk()) enablePendingFacecam()
     }
 
     private fun sceneCard(scene: Scene, name: Int, colors: IntArray): View {

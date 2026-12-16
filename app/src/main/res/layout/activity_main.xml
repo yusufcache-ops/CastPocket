@@ -52,7 +52,6 @@
                     android:id="@+id/updateButton"
                     android:layout_width="wrap_content"
                     android:layout_height="40dp"
-                    android:layout_marginEnd="10dp"
                     android:background="@drawable/bg_primary_button"
                     android:gravity="center"
                     android:paddingStart="14dp"
@@ -62,11 +61,6 @@
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
-                <ImageButton
-                    android:id="@+id/settingsButton"
-                    style="@style/CastPocket.IconButton"
-                    android:contentDescription="@string/settings_title"
-                    android:src="@drawable/ic_settings" />
             </LinearLayout>
 
             <!-- Yayın kartı -->
@@ -141,19 +135,6 @@
                         android:textColor="@color/cp_text"
                         android:textSize="13sp"
                         android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/changePlatformChip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_chip_dashed"
-                        android:gravity="center"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp"
-                        android:text="@string/change_platform"
-                        android:textColor="@color/cp_text_secondary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <Button
@@ -187,19 +168,10 @@
                     <TextView android:id="@+id/batteryUnit" style="@style/CastPocket.StatUnit" android:layout_width="wrap_content" android:layout_height="wrap_content" />
                 </LinearLayout>
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/versionText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:gravity="center"
-                android:textColor="@color/cp_text_muted"
-                android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>
 
-    <!-- Alt menü -->
+    <!-- Alt menü: 3 sekme -->
     <LinearLayout
         android:id="@+id/navBar"
         android:layout_width="match_parent"
@@ -210,24 +182,20 @@
         android:layout_marginBottom="24dp"
         android:background="@drawable/bg_nav_bar"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
-        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-        <ImageButton android:id="@+id/navHome" style="@style/CastPocket.NavItem" android:contentDescription="@string/nav_home" android:src="@drawable/ic_home" />
-        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-        <ImageButton android:id="@+id/navScenes" style="@style/CastPocket.NavItem" android:contentDescription="@string/nav_scenes" android:src="@drawable/ic_grid" />
-        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-        <ImageButton
-            android:id="@+id/navLive"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:background="@drawable/bg_live_round"
-            android:contentDescription="@string/start_stream"
-            android:scaleType="center"
-            android:src="@drawable/dot_white" />
-        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-        <ImageButton android:id="@+id/navAudio" style="@style/CastPocket.NavItem" android:contentDescription="@string/nav_audio" android:src="@drawable/ic_sliders" />
-        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-        <ImageButton android:id="@+id/navProfile" style="@style/CastPocket.NavItem" android:contentDescription="@string/settings_title" android:src="@drawable/ic_user" />
-        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+        <LinearLayout android:id="@+id/navHome" style="@style/CastPocket.NavTab">
+            <ImageView style="@style/CastPocket.NavIcon" android:src="@drawable/ic_home" />
+            <TextView style="@style/CastPocket.NavText" android:text="@string/nav_home" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/navScenes" style="@style/CastPocket.NavTab">
+            <ImageView style="@style/CastPocket.NavIcon" android:src="@drawable/ic_grid" />
+            <TextView style="@style/CastPocket.NavText" android:text="@string/nav_scenes_audio" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/navSettings" style="@style/CastPocket.NavTab">
+            <ImageView style="@style/CastPocket.NavIcon" android:src="@drawable/ic_settings" />
+            <TextView style="@style/CastPocket.NavText" android:text="@string/nav_settings" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

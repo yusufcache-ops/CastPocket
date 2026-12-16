@@ -55,20 +55,15 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
         applyInsets(binding.root, binding.content, binding.navBar)
 
-        binding.versionText.text = getString(R.string.version_label, BuildConfig.VERSION_NAME)
         val openSettings = { startActivity(Intent(this, SettingsActivity::class.java)) }
-        binding.settingsButton.setOnClickListener { openSettings() }
-        binding.navProfile.setOnClickListener { openSettings() }
-        binding.changePlatformChip.setOnClickListener { openSettings() }
+        binding.navSettings.setOnClickListener { openSettings() }
         binding.platformChip.setOnClickListener { openSettings() }
         binding.navHome.isSelected = true
         binding.navHome.setOnClickListener { binding.scroll.smoothScrollTo(0, 0) }
         val openScenes = { startActivity(Intent(this, ScenesActivity::class.java)) }
         binding.navScenes.setOnClickListener { openScenes() }
-        binding.navAudio.setOnClickListener { openScenes() }
         binding.updateButton.setOnClickListener { startUpdate() }
         binding.streamButton.setOnClickListener { toggleStream() }
-        binding.navLive.setOnClickListener { toggleStream() }
     }
 
     override fun onStart() {
@@ -161,7 +156,6 @@ class MainActivity : AppCompatActivity() {
         val busy = state is StreamState.Live || state is StreamState.Connecting
         binding.streamButton.setText(if (busy) R.string.stop_stream else R.string.start_stream)
         binding.streamButton.setBackgroundResource(if (busy) R.drawable.bg_stop_button else R.drawable.bg_primary_button)
-        binding.navLive.setImageResource(if (busy) R.drawable.square_white else R.drawable.dot_white)
 
         val (textRes, color) = when (state) {
             StreamState.Idle -> R.string.status_idle to R.color.cp_emerald
