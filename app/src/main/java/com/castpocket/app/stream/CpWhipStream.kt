@@ -10,8 +10,8 @@ import com.pedro.encoder.input.sources.audio.AudioSource
 import com.pedro.encoder.input.sources.video.VideoSource
 import com.pedro.library.base.StreamBase
 import com.pedro.library.util.streamclient.StreamClientListener
-import com.pedro.library.util.streamclient.WhipStreamClient
-import com.pedro.whip.WhipClient
+import com.castpocket.whip.WhipStreamClient
+import com.castpocket.whip.WhipClient
 import java.nio.ByteBuffer
 
 /**

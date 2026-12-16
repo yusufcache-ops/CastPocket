@@ -58,6 +58,11 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.viewpager2) // sayfalar arası kaydırma
     implementation(libs.rootencoder)
+    // Düzeltilmiş WHIP istemcisi (com.castpocket.whip) için; RootEncoder zaten bunları getiriyor.
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.bouncycastle.bcprov)
+    implementation(libs.bouncycastle.bctls)
+    implementation(libs.bouncycastle.bcpkix)
     // Yüz kamerası penceresi
     implementation(libs.camerax.camera2)
     implementation(libs.camerax.lifecycle)
