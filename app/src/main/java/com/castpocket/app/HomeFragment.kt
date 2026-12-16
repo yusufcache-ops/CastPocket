@@ -75,6 +75,13 @@ class HomeFragment : Fragment() {
         UpdateManager.check()
     }
 
+    // Sayfalar arası kaydırmada onStart çağrılmaz; ayarlar değiştiyse özeti tazele.
+    override fun onResume() {
+        super.onResume()
+        settings = StreamSettings.load(ctx)
+        showSummary()
+    }
+
     override fun onStop() {
         super.onStop()
         StreamService.listener = null
