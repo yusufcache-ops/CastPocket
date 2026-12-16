@@ -102,6 +102,24 @@ class ScenesFragment : FormFragment() {
         val src = section(root, R.string.sec_sources)
         toggle(src, R.string.label_banner, sc.bannerOn, top = false) { updateScene(sc.copy(bannerOn = it)) }
         input(src, sc.bannerText, R.string.hint_banner, InputType.TYPE_CLASS_TEXT) { updateScene(sc.copy(bannerText = it), overlays = false) }
+        toggle(src, R.string.label_logo, sc.logoOn) { on ->
+            if (on && !SceneSettings.logoFile(ctx).exists()) launchLogoPicker()
+            else { updateScene(sc.copy(logoOn = on)); build() }
+        }
+        if (sc.logoOn) {
+            val pick = android.widget.Button(ctx, null, 0, R.style.CastPocket_SecondaryButton).apply {
+                setText(R.string.logo_change)
+                setOnClickListener { launchLogoPicker() }
+            }
+            src.addView(pick, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+            label(src, R.string.label_logo_corner)
+            chips(src, listOf(getString(R.string.corner_tl), getString(R.string.corner_tr), getString(R.string.corner_bl), getString(R.string.corner_br)),
+                sc.logoCorner.coerceIn(0, 3)) { updateScene(sc.copy(logoCorner = it)) }
+            label(src, R.string.label_logo_size)
+            val lsizes = listOf(10, 18, 28)
+            chips(src, listOf(getString(R.string.size_s), getString(R.string.size_m), getString(R.string.size_l)),
+                lsizes.indexOf(sc.logoSize).coerceAtLeast(1)) { updateScene(sc.copy(logoSize = lsizes[it])) }
+        }
         toggle(src, R.string.label_facecam, sc.facecamOn) { on ->
             if (on && !facecamPermissionsOk()) {
                 pendingFacecam = true
@@ -161,6 +179,35 @@ class ScenesFragment : FormFragment() {
     // --- Yüz kamerası izinleri: kamera + diğer uygulamaların üstünde gösterme ---
 
     private var pendingFacecam = false
+
+    // Galeriden logo/resim seçimi (izin gerektirmeyen sistem seçici)
+    private val pickLogo = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        if (saveLogo(uri)) {
+            updateScene(sc.copy(logoOn = true))
+            build()
+        } else android.widget.Toast.makeText(ctx, R.string.logo_failed, android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    private fun launchLogoPicker() = pickLogo.launch(
+        androidx.activity.result.PickVisualMediaRequest(
+            androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly
+        )
+    )
+
+    /** Seçilen resmi en fazla 512 px'e küçültüp PNG olarak saklar (saydamlık korunur). */
+    private fun saveLogo(uri: android.net.Uri): Boolean = runCatching {
+        val src = android.graphics.ImageDecoder.createSource(ctx.contentResolver, uri)
+        val bmp = android.graphics.ImageDecoder.decodeBitmap(src) { dec, info, _ ->
+            val max = maxOf(info.size.width, info.size.height)
+            if (max > 512) dec.setTargetSize(info.size.width * 512 / max, info.size.height * 512 / max)
+            dec.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+        SceneSettings.logoFile(ctx).outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        true
+    }.getOrDefault(false)
 
     private val cameraPermission = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()

@@ -14,7 +14,10 @@ data class SceneSettings(
     val micMuted: Boolean = false,
     val internalMuted: Boolean = false,
     val facecamOn: Boolean = false,
-    val facecamSize: Int = 128          // dp: 96 / 128 / 168
+    val facecamSize: Int = 128,         // dp: 96 / 128 / 168
+    val logoOn: Boolean = false,
+    val logoCorner: Int = 1,            // 0 sol üst, 1 sağ üst, 2 sol alt, 3 sağ alt
+    val logoSize: Int = 18              // yayın genişliğinin yüzdesi: 10 / 18 / 28
 ) {
     fun save(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -27,11 +30,17 @@ data class SceneSettings(
             .putBoolean("internal_muted", internalMuted)
             .putBoolean("facecam_on", facecamOn)
             .putInt("facecam_size", facecamSize)
+            .putBoolean("logo_on", logoOn)
+            .putInt("logo_corner", logoCorner)
+            .putInt("logo_size", logoSize)
             .apply()
     }
 
     companion object {
         private const val PREFS = "scene"
+
+        /** Galeriden seçilen logo/resim burada saklanır. */
+        fun logoFile(context: Context) = java.io.File(context.filesDir, "logo.png")
 
         fun load(context: Context): SceneSettings {
             val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -45,7 +54,10 @@ data class SceneSettings(
                 micMuted = p.getBoolean("mic_muted", d.micMuted),
                 internalMuted = p.getBoolean("internal_muted", d.internalMuted),
                 facecamOn = p.getBoolean("facecam_on", d.facecamOn),
-                facecamSize = p.getInt("facecam_size", d.facecamSize)
+                facecamSize = p.getInt("facecam_size", d.facecamSize),
+                logoOn = p.getBoolean("logo_on", d.logoOn),
+                logoCorner = p.getInt("logo_corner", d.logoCorner),
+                logoSize = p.getInt("logo_size", d.logoSize)
             )
         }
     }

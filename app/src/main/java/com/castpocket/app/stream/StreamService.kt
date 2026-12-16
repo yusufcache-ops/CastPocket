@@ -289,6 +289,25 @@ class StreamService : Service(), ConnectChecker {
                 f.setPosition(3f, 3f)
             }
         }
+        val logoFile = SceneSettings.logoFile(this)
+        if (sc.logoOn && logoFile.exists()) {
+            val bmp = android.graphics.BitmapFactory.decodeFile(logoFile.absolutePath)
+            if (bmp != null && bmp.width > 0) {
+                val w = sc.logoSize.toFloat()
+                val h = w * bmp.height / bmp.width * streamW / streamH
+                val m = 3f
+                val x = if (sc.logoCorner % 2 == 0) m else 100f - m - w
+                // Sol üstte yazı bandı varsa logoyu altına kaydır.
+                val bannerShift = if (bannerFilter != null && sc.logoCorner == 0) 10f else 0f
+                val y = if (sc.logoCorner < 2) m + bannerShift else 100f - m - h
+                ImageObjectFilterRender().also { f ->
+                    gl.addFilter(f)
+                    f.setImage(bmp)
+                    f.setScale(w, h)
+                    f.setPosition(x, y)
+                }
+            }
+        }
         if (sc.scene != Scene.SCREEN) {
             val text = if (sc.scene == Scene.BRB) sc.brbText else sc.endText
             val accent = if (sc.scene == Scene.BRB) 0xFFE11D48.toInt() else 0xFF34D399.toInt()

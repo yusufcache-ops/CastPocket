@@ -134,6 +134,16 @@
     <string name="q_high">Yüksek 1080p</string>
     <string name="label_server_hint_adv">Ses seviyeleri "Sahne ve Ses" ekranında.</string>
     <string name="label_facecam">Yüz kamerası</string>
+    <string name="label_logo">Logo / resim</string>
+    <string name="logo_pick">Galeriden resim seç</string>
+    <string name="logo_change">Resmi değiştir</string>
+    <string name="logo_failed">Resim yüklenemedi.</string>
+    <string name="label_logo_corner">Konum</string>
+    <string name="corner_tl">Sol üst</string>
+    <string name="corner_tr">Sağ üst</string>
+    <string name="corner_bl">Sol alt</string>
+    <string name="corner_br">Sağ alt</string>
+    <string name="label_logo_size">Boyut</string>
     <string name="label_facecam_size">Kamera boyutu</string>
     <string name="size_s">Küçük</string>
     <string name="size_m">Orta</string>
