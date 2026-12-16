@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arka plandaki aurora ışıkları (tasarımdaki bulanık daireler) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="@color/cp_obsidian" /></item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.1" android:centerY="0.08"
+                android:gradientRadius="320dp" android:startColor="#8C6D4AFF" android:endColor="#006D4AFF" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="1.0" android:centerY="0.45"
+                android:gradientRadius="260dp" android:startColor="#4022D3EE" android:endColor="#0022D3EE" />
+        </shape>
+    </item>
+</layer-list>

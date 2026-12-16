@@ -2,6 +2,25 @@
 <resources>
     <string name="app_name">CastPocket</string>
     <string name="live">● CANLI</string>
+    <string name="welcome_back">Tekrar hoş geldin</string>
+    <string name="studio">Stüdyo</string>
+    <string name="screen_stream">Ekran yayını</string>
+    <string name="subtitle_format">%1$s · %2$s</string>
+    <string name="change_platform">+ Platform</string>
+    <string name="stat_bitrate">Bit hızı</string>
+    <string name="stat_time">Süre</string>
+    <string name="stat_time_unit">dk:sn</string>
+    <string name="stat_battery">Pil</string>
+    <string name="battery_charging">şarjda</string>
+    <string name="battery_hours">~%1$d sa</string>
+    <string name="quality_format">%1$dp · %2$d fps</string>
+    <string name="nav_home">Ana sayfa</string>
+    <string name="nav_scenes">Sahneler</string>
+    <string name="nav_audio">Ses</string>
+    <string name="coming_soon">Bu bölüm sonraki güncellemede gelecek</string>
+    <string name="settings_title">Yayın ayarları</string>
+    <string name="back">Geri</string>
+    <string name="setup_needed">Önce yayın anahtarını gir</string>
     <string name="version_label">Sürüm %1$s</string>
 
     <string name="label_platform">Platform</string>
@@ -41,11 +60,5 @@
     <string name="notif_title">CastPocket yayında</string>
     <string name="notif_text">Ekranın canlı yayınlanıyor</string>
 
-    <string name="update_title">Yeni sürüm: %1$s</string>
-    <string name="update_message">CastPocket\'in yeni sürümü hazır. Şimdi indirip kurulsun mu?</string>
-    <string name="update_now">Güncelle</string>
-    <string name="update_later">Sonra</string>
-    <string name="update_downloading">Güncelleme indiriliyor… %1$d%%</string>
-    <string name="update_failed">Güncelleme kurulamadı</string>
     <string name="update_allow_install">Güncellemeyi kurmak için CastPocket\'e \"bilinmeyen uygulamaları yükleme\" izni ver, sonra tekrar dene.</string>
 </resources>

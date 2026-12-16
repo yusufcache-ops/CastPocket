@@ -17,6 +17,8 @@
     <color name="cp_text_muted">#FF8A8AA0</color>
 
     <!-- Cam yüzeyler -->
+    <color name="cp_glass_bar">#8C141422</color>     <!-- rgba(20,20,34,0.55) -->
+    <color name="cp_aurora_tab">#596D4AFF</color>    <!-- aurora %35 -->
     <color name="cp_glass_card">#14FFFFFF</color>    <!-- Cam 2: beyaz %8 -->
     <color name="cp_glass_button">#1AFFFFFF</color>  <!-- beyaz %10 -->
     <color name="cp_glass_border">#24FFFFFF</color>  <!-- beyaz %14 -->

@@ -6,8 +6,6 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
 import android.util.Log
-import android.widget.Toast
-import com.castpocket.app.R
 
 /** Paket yükleyiciden gelen sonucu işler; gerekirse kullanıcıya onay ekranını açar. */
 class InstallResultReceiver : BroadcastReceiver() {
@@ -26,7 +24,6 @@ class InstallResultReceiver : BroadcastReceiver() {
             else -> {
                 val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                 Log.e("CastPocket", "Güncelleme kurulamadı: $status $msg")
-                Toast.makeText(context, R.string.update_failed, Toast.LENGTH_LONG).show()
             }
         }
     }

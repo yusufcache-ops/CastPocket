@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.os.Build
 import com.castpocket.app.BuildConfig
 import org.json.JSONObject
 import java.io.File
@@ -70,7 +71,7 @@ object AppUpdater {
             val total = conn.contentLengthLong
             conn.inputStream.use { input ->
                 out.outputStream().use { output ->
-                    val buf = ByteArray(64 * 1024)
+                    val buf = ByteArray(256 * 1024)
                     var done = 0L
                     while (true) {
                         val n = input.read(buf)
@@ -92,6 +93,11 @@ object AppUpdater {
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         params.setAppPackageName(context.packageName)
+        // Android 12+: uygulama kendini güncellerken onay ekranı gösterilmez
+        // (ilk kurulumu başka bir uygulama yaptıysa Android bir kez onay ister).
+        if (Build.VERSION.SDK_INT >= 31) {
+            params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+        }
         val sessionId = installer.createSession(params)
         installer.openSession(sessionId).use { session ->
             apk.inputStream().use { input ->
