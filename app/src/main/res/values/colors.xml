@@ -1,25 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aurora Glass teması. Tüm renkler burada; tema değişirse sadece bu dosya ve themes.xml değişir. -->
+<!-- Sahne teması. Tüm renkler burada; tema değişirse sadece bu dosya ve themes.xml değişir. -->
 <resources>
     <!-- Palet -->
-    <color name="cp_obsidian">#FF07070D</color>      <!-- Ana zemin -->
-    <color name="cp_night">#FF0F0F1C</color>         <!-- Yüzey -->
-    <color name="cp_aurora">#FF6D4AFF</color>        <!-- Ana renk -->
-    <color name="cp_aurora_light">#FF9B82FF</color>  <!-- Vurgu metni -->
-    <color name="cp_cyan">#FF22D3EE</color>          <!-- İkincil / veri -->
+    <color name="cp_obsidian">#FF06070B</color>      <!-- Ana zemin -->
+    <color name="cp_night">#FF0E0F16</color>         <!-- Yüzey -->
+    <color name="cp_aurora">#FF6D5BF5</color>        <!-- Ana renk -->
+    <color name="cp_aurora_light">#FF8B7CFF</color>  <!-- Vurgu metni -->
+    <color name="cp_cyan">#FF2563EB</color>          <!-- Bilgi / veri -->
     <color name="cp_live_red">#FFE11D48</color>      <!-- Yayın / tehlike -->
     <color name="cp_emerald">#FF34D399</color>       <!-- Başarılı -->
     <color name="cp_amber">#FFFBBF24</color>         <!-- Uyarı -->
+    <color name="cp_highlight">#FFFF6B85</color>     <!-- Seçili sahne -->
 
     <!-- Metin -->
-    <color name="cp_text">#FFF5F5FA</color>
-    <color name="cp_text_secondary">#FFA1A1B5</color>
-    <color name="cp_text_muted">#FF8A8AA0</color>
+    <color name="cp_text">#FFF4F5FA</color>
+    <color name="cp_text_secondary">#FFA6A8B8</color>
+    <color name="cp_text_muted">#FF8A8C9E</color>
 
     <!-- Cam yüzeyler -->
-    <color name="cp_glass_bar">#8C141422</color>     <!-- rgba(20,20,34,0.55) -->
-    <color name="cp_aurora_tab">#596D4AFF</color>    <!-- aurora %35 -->
-    <color name="cp_glass_card">#14FFFFFF</color>    <!-- Cam 2: beyaz %8 -->
-    <color name="cp_glass_button">#1AFFFFFF</color>  <!-- beyaz %10 -->
-    <color name="cp_glass_border">#24FFFFFF</color>  <!-- beyaz %14 -->
+    <color name="cp_glass_bar">#8C0E0F16</color>     <!-- rgba(14,15,22,0.55) -->
+    <color name="cp_aurora_tab">#596D5BF5</color>    <!-- ana renk %35 -->
+    <color name="cp_glass_card">#13FFFFFF</color>    <!-- beyaz %7.5 -->
+    <color name="cp_glass_button">#21FFFFFF</color>  <!-- beyaz %13 -->
+    <color name="cp_glass_border">#21FFFFFF</color>  <!-- beyaz %13 -->
 </resources>

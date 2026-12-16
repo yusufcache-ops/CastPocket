@@ -13,7 +13,7 @@ data class CustomScene(val id: Int, val name: String, val text: String, val colo
 
     companion object {
         fun fromJson(o: org.json.JSONObject) = CustomScene(
-            o.getInt("id"), o.optString("name"), o.optString("text"), o.optInt("color", 0xFF6D4AFF.toInt()), o.optBoolean("image")
+            o.getInt("id"), o.optString("name"), o.optString("text"), o.optInt("color", 0xFF6D5BF5.toInt()), o.optBoolean("image")
         )
     }
 }

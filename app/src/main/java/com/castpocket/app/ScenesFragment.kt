@@ -78,7 +78,7 @@ class ScenesFragment : FormFragment() {
         val scenes = section(root, R.string.sec_scenes)
         // Hazır sahneler + kullanıcının sahneleri + "Sahne ekle"
         val cards = mutableListOf<View>()
-        cards += sceneCard(getString(R.string.scene_screen), intArrayOf(0xFF0F172A.toInt(), 0xFF6D4AFF.toInt()), sc.scene == Scene.SCREEN) {
+        cards += sceneCard(getString(R.string.scene_screen), intArrayOf(0xFF0F172A.toInt(), 0xFF6D5BF5.toInt()), sc.scene == Scene.SCREEN) {
             updateScene(sc.copy(scene = Scene.SCREEN)); build() }
         cards += sceneCard(getString(R.string.scene_brb), intArrayOf(0xFFE11D48.toInt(), 0xFFFBBF24.toInt()), sc.scene == Scene.BRB) {
             updateScene(sc.copy(scene = Scene.BRB)); build() }
@@ -210,7 +210,7 @@ class ScenesFragment : FormFragment() {
             sourceRow(src, R.string.source_mic, 0xFF34D399.toInt(), sc.micMuted) { updateScene(sc.copy(micMuted = it), overlays = false) }
         }
         if (st.audio != AudioMode.MIC) {
-            sourceRow(src, R.string.source_internal, 0xFF22D3EE.toInt(), sc.internalMuted) { updateScene(sc.copy(internalMuted = it), overlays = false) }
+            sourceRow(src, R.string.source_internal, 0xFF2563EB.toInt(), sc.internalMuted) { updateScene(sc.copy(internalMuted = it), overlays = false) }
         }
 
         // Ses mikseri
@@ -221,7 +221,7 @@ class ScenesFragment : FormFragment() {
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         meterLabel = TextView(ctx).apply {
             setTextColor(ContextCompat.getColor(context, R.color.cp_text_secondary)); textSize = 13f
-            typeface = resources.getFont(R.font.jetbrains_mono)
+            typeface = resources.getFont(R.font.manrope)
         }
         head.addView(meterLabel)
         mix.addView(head)
@@ -347,7 +347,7 @@ class ScenesFragment : FormFragment() {
 
     // --- Özel sahne: ekle / düzenle / sil ---
 
-    private val sceneColors = intArrayOf(0xFF6D4AFF.toInt(), 0xFFE11D48.toInt(), 0xFF34D399.toInt(), 0xFF22D3EE.toInt(), 0xFFF97316.toInt())
+    private val sceneColors = intArrayOf(0xFF6D5BF5.toInt(), 0xFFE11D48.toInt(), 0xFF34D399.toInt(), 0xFF2563EB.toInt(), 0xFFF97316.toInt())
     private var pickingFor: ((android.net.Uri) -> Unit)? = null
 
     private val pickSceneImage = registerForActivityResult(
@@ -435,7 +435,7 @@ class ScenesFragment : FormFragment() {
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         row.addView(TextView(ctx).apply {
             setText(R.string.kind_audio); setTextColor(ContextCompat.getColor(context, R.color.cp_text_muted)); textSize = 12f
-            typeface = resources.getFont(R.font.jetbrains_mono)
+            typeface = resources.getFont(R.font.manrope)
             setPadding(0, 0, dp(10), 0)
         })
         var isMuted = muted

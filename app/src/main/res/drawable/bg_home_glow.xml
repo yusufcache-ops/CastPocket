@@ -5,13 +5,13 @@
     <item>
         <shape android:shape="rectangle">
             <gradient android:type="radial" android:centerX="0.1" android:centerY="0.08"
-                android:gradientRadius="320dp" android:startColor="#8C6D4AFF" android:endColor="#006D4AFF" />
+                android:gradientRadius="320dp" android:startColor="#736D5BF5" android:endColor="#006D5BF5" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <gradient android:type="radial" android:centerX="1.0" android:centerY="0.45"
-                android:gradientRadius="260dp" android:startColor="#4022D3EE" android:endColor="#0022D3EE" />
+            <gradient android:type="radial" android:centerX="1.0" android:centerY="0.9"
+                android:gradientRadius="260dp" android:startColor="#4DE11D48" android:endColor="#00E11D48" />
         </shape>
     </item>
 </layer-list>

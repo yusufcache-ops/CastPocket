@@ -28,7 +28,7 @@ abstract class FormFragment : Fragment() {
             setText(title)
             setTextColor(ContextCompat.getColor(context, R.color.cp_aurora_light))
             textSize = 13f
-            typeface = resources.getFont(R.font.jetbrains_mono)
+            typeface = resources.getFont(R.font.manrope)
             isAllCaps = true
             letterSpacing = 0.12f
             setPadding(dp(4), dp(24), 0, dp(10))

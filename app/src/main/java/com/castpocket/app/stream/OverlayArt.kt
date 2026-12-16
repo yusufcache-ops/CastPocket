@@ -21,14 +21,14 @@ object OverlayArt {
     fun card(context: Context, text: String, w: Int, h: Int, accent: Int): Bitmap {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        c.drawColor(Color.parseColor("#07070D"))
+        c.drawColor(Color.parseColor("#06070B"))
         val r = maxOf(w, h).toFloat()
-        glow(c, w * 0.15f, h * 0.2f, r * 0.6f, Color.parseColor("#6D4AFF"), 0.75f)
+        glow(c, w * 0.15f, h * 0.2f, r * 0.6f, Color.parseColor("#6D5BF5"), 0.75f)
         glow(c, w * 0.9f, h * 0.85f, r * 0.55f, accent, 0.45f)
         val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             textSize = minOf(w, h) * 0.085f
-            typeface = ResourcesCompat.getFont(context, R.font.space_grotesk)
+            typeface = ResourcesCompat.getFont(context, R.font.manrope)
             isFakeBoldText = true
         }
         val maxW = (w * 0.8f).toInt()
@@ -55,7 +55,7 @@ object OverlayArt {
             val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.WHITE
                 textSize = minOf(w, h) * 0.085f
-                typeface = ResourcesCompat.getFont(context, R.font.space_grotesk)
+                typeface = ResourcesCompat.getFont(context, R.font.manrope)
                 isFakeBoldText = true
                 setShadowLayer(12f, 0f, 2f, Color.BLACK)
             }
@@ -75,7 +75,7 @@ object OverlayArt {
         val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             textSize = minOf(streamW, streamH) * 0.045f
-            typeface = ResourcesCompat.getFont(context, R.font.inter)
+            typeface = ResourcesCompat.getFont(context, R.font.manrope)
             isFakeBoldText = true
         }
         val padX = tp.textSize * 0.8f

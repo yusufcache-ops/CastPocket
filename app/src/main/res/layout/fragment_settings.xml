@@ -25,7 +25,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                android:fontFamily="@font/space_grotesk"
+                android:fontFamily="@font/manrope"
                 android:text="@string/settings_title"
                 android:textColor="@color/cp_text"
                 android:textSize="24sp"

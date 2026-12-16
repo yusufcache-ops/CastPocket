@@ -41,7 +41,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/space_grotesk"
+                        android:fontFamily="@font/manrope"
                         android:text="@string/studio"
                         android:textColor="@color/cp_text"
                         android:textSize="28sp"
@@ -96,7 +96,7 @@
                         android:id="@+id/qualityText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/jetbrains_mono"
+                        android:fontFamily="@font/manrope"
                         android:textColor="@color/cp_text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -106,7 +106,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:fontFamily="@font/space_grotesk"
+                    android:fontFamily="@font/manrope"
                     android:text="@string/screen_stream"
                     android:textColor="@color/cp_text"
                     android:textSize="22sp"
