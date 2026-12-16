@@ -102,7 +102,13 @@ class HomeFragment : Fragment() {
             Platform.KICK -> "Kick"
             Platform.CUSTOM -> getString(R.string.platform_custom)
         }
-        binding.platformChip.text = platformName
+        val extraName = if (s.extraUsable()) when (s.extraPlatform) {
+            Platform.TWITCH -> "Twitch"
+            Platform.YOUTUBE -> "YouTube"
+            Platform.KICK -> "Kick"
+            Platform.CUSTOM -> getString(R.string.platform_custom)
+        } else null
+        binding.platformChip.text = if (extraName != null) "$platformName + $extraName" else platformName
         binding.qualityText.text = getString(R.string.quality_format, s.resolution, s.fps)
         val audio = getString(
             when (s.audio) {

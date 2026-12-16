@@ -34,8 +34,25 @@ data class StreamSettings(
     val echoCanceler: Boolean = false,
     val noiseSuppressor: Boolean = false,
     val micVolume: Int = 100,           // % (0..200)
-    val internalVolume: Int = 100       // % (0..200)
+    val internalVolume: Int = 100,      // % (0..200)
+    // Aynı anda ek platform (sadece RTMP)
+    val extraOn: Boolean = false,
+    val extraPlatform: Platform = Platform.YOUTUBE,
+    val extraServer: String = Platform.YOUTUBE.defaultUrl,
+    val extraKey: String = ""
 ) {
+    fun extraEndpoint(): String {
+        val base = extraServer.trim().trimEnd('/')
+        val key = extraKey.trim()
+        return if (key.isEmpty()) base else "$base/$key"
+    }
+
+    /** Ek platform kullanılabilir mi: ikisi de rtmp(s) olmalı (WHIP sesi farklı kodlar). */
+    fun extraUsable(): Boolean {
+        fun rtmp(u: String) = u.trim().lowercase().let { it.startsWith("rtmp://") || it.startsWith("rtmps://") }
+        return extraOn && rtmp(serverUrl) && rtmp(extraServer) && extraKey.isNotBlank()
+    }
+
     /** Uzun kenar (16:9). */
     val longSide: Int get() = when (resolution) { 480 -> 854; 1080 -> 1920; else -> 1280 }
 
@@ -54,6 +71,10 @@ data class StreamSettings(
             .putString("platform", platform.name)
             .putString("server_${platform.name}", serverUrl)
             .putString("key_${platform.name}", streamKey)
+            .putBoolean("extra_on", extraOn)
+            .putString("extra_platform", extraPlatform.name)
+            .putString("extra_server", extraServer)
+            .putString("extra_key", extraKey)
             .putBoolean("auto_reconnect", autoReconnect)
             .putInt("reconnect_tries", reconnectTries)
             .putInt("resolution", resolution)
@@ -110,7 +131,11 @@ data class StreamSettings(
                 echoCanceler = p.getBoolean("echo", d.echoCanceler),
                 noiseSuppressor = p.getBoolean("noise", d.noiseSuppressor),
                 micVolume = p.getInt("mic_volume", d.micVolume),
-                internalVolume = p.getInt("internal_volume", d.internalVolume)
+                internalVolume = p.getInt("internal_volume", d.internalVolume),
+                extraOn = p.getBoolean("extra_on", d.extraOn),
+                extraPlatform = runCatching { Platform.valueOf(p.getString("extra_platform", null)!!) }.getOrDefault(d.extraPlatform),
+                extraServer = p.getString("extra_server", null) ?: d.extraServer,
+                extraKey = p.getString("extra_key", null) ?: d.extraKey
             )
         }
     }

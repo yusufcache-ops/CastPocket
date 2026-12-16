@@ -131,6 +131,9 @@
     <string name="scene_live_hint">Yayın sırasında dokunduğun sahneye anında geçilir.</string>
     <string name="sec_stream">Yayın</string>
     <string name="sec_advanced">Gelişmiş</string>
+    <string name="sec_multi">Aynı anda yayın</string>
+    <string name="label_extra_on">Başka bir platforma da yayınla</string>
+    <string name="extra_hint">İki platforma aynı görüntü gider, internet kullanımı iki katına çıkar. Sadece RTMP adresleriyle çalışır (Twitch, YouTube, Kick). https (WHIP) adreslerinde kullanılamaz.</string>
     <string name="label_show_advanced">Gelişmiş ayarları göster</string>
     <string name="q_low">Düşük 480p</string>
     <string name="q_mid">Orta 720p</string>

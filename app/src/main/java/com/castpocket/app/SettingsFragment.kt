@@ -118,6 +118,29 @@ class SettingsFragment : FormFragment() {
         chips(basic, listOf(getString(R.string.audio_mic), getString(R.string.audio_internal), getString(R.string.audio_mix)),
             AudioMode.entries.indexOf(s.audio)) { update(s.copy(audio = AudioMode.entries[it])) }
 
+        // --- Aynı anda ek platform ---
+        val multi = section(root, R.string.sec_multi)
+        toggle(multi, R.string.label_extra_on, s.extraOn, top = false) { update(s.copy(extraOn = it)); build() }
+        if (s.extraOn) {
+            label(multi, R.string.label_platform)
+            chips(multi, listOf("Twitch", "YouTube", "Kick", getString(R.string.platform_custom)),
+                Platform.entries.indexOf(s.extraPlatform)) { i ->
+                val p = Platform.entries[i]
+                if (p != s.extraPlatform) { update(s.copy(extraPlatform = p, extraServer = p.defaultUrl)); build() }
+            }
+            if (s.extraPlatform == Platform.KICK || s.extraPlatform == Platform.CUSTOM) {
+                label(multi, R.string.label_server)
+                input(multi, s.extraServer, R.string.hint_server, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI) {
+                    update(s.copy(extraServer = it.trim()))
+                }
+            }
+            label(multi, R.string.label_key)
+            input(multi, s.extraKey, R.string.hint_key, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD) {
+                update(s.copy(extraKey = it.trim()))
+            }
+            label(multi, R.string.extra_hint).setTextColor(ContextCompat.getColor(ctx, R.color.cp_text_muted))
+        }
+
         // --- Gelişmiş: varsayılanlar çoğu kişi için yeterli, istenirse açılır ---
         val adv = section(root, R.string.sec_advanced)
         toggle(adv, R.string.label_show_advanced, showAdvanced, top = false) { showAdvanced = it; build() }
