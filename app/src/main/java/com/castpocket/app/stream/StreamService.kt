@@ -321,8 +321,8 @@ class StreamService : Service(), ConnectChecker {
         gl.clearFilters()
         val prevScene = lastScene
         val prevCard = cardBitmap
-        lastScene = sceneKey
         val sceneKey = if (sc.scene == Scene.CUSTOM) "c${sc.activeCustom}" else sc.scene.name
+        lastScene = sceneKey
         val animate = sc.fade && prevScene != null && prevScene != sceneKey
         cardFilter = null
         cardBitmap = null
