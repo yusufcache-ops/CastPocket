@@ -272,13 +272,32 @@ class StreamService : Service(), ConnectChecker {
 
     private var cardFilter: ImageObjectFilterRender? = null
     private var bannerFilter: ImageObjectFilterRender? = null
+    private var lastScene: Scene? = null
+    private var cardBitmap: android.graphics.Bitmap? = null
+    private val fadeHandler = Handler(Looper.getMainLooper())
+
+    /** Filtrenin saydamlığını ~400 ms'de from→to götürür; bitince done çağrılır. */
+    private fun fade(f: ImageObjectFilterRender, from: Float, to: Float, done: (() -> Unit)? = null) {
+        val steps = 16
+        f.alpha = from
+        for (i in 1..steps) fadeHandler.postDelayed({
+            f.alpha = from + (to - from) * i / steps
+            if (i == steps) done?.invoke()
+        }, i * 25L)
+    }
 
     private fun applyOverlays(sc: SceneSettings) {
         val gs = stream ?: return
         if (streamW == 0 || streamH == 0) return
         val gl = gs.getGlInterface()
+        fadeHandler.removeCallbacksAndMessages(null)
         gl.clearFilters()
+        val prevScene = lastScene
+        val prevCard = cardBitmap
+        lastScene = sc.scene
+        val animate = sc.fade && prevScene != null && prevScene != sc.scene
         cardFilter = null
+        cardBitmap = null
         bannerFilter = null
         if (sc.bannerOn && sc.bannerText.isNotBlank()) {
             val bmp = OverlayArt.banner(this, sc.bannerText.trim(), streamW, streamH)
@@ -312,14 +331,26 @@ class StreamService : Service(), ConnectChecker {
             val text = if (sc.scene == Scene.BRB) sc.brbText else sc.endText
             val accent = if (sc.scene == Scene.BRB) 0xFFE11D48.toInt() else 0xFF34D399.toInt()
             val bmp = OverlayArt.card(this, text, streamW, streamH, accent)
-            cardFilter = ImageObjectFilterRender().also { f ->
-                gl.addFilter(f)
-                f.setImage(bmp)
-                f.setScale(100f, 100f)
-                f.setPosition(0f, 0f)
+            cardBitmap = bmp
+            // Kartlar arası geçişte eski kart altta kalır, yenisi üstünde belirir.
+            val under = if (animate && prevCard != null) fullScreen(gl, prevCard) else null
+            cardFilter = fullScreen(gl, bmp).also { f ->
+                if (animate) fade(f, 0f, 1f) { under?.let { gl.removeFilter(it) } }
             }
+        } else if (animate && prevCard != null) {
+            // Ekrana dönüş: eski kart yavaşça kaybolur.
+            val out = fullScreen(gl, prevCard)
+            fade(out, 1f, 0f) { gl.removeFilter(out) }
         }
     }
+
+    private fun fullScreen(gl: com.pedro.library.view.GlStreamInterface, bmp: android.graphics.Bitmap) =
+        ImageObjectFilterRender().also { f ->
+            gl.addFilter(f)
+            f.setImage(bmp)
+            f.setScale(100f, 100f)
+            f.setPosition(0f, 0f)
+        }
 
     private fun applyAudioLevels(s: StreamSettings, sc: SceneSettings) {
         val mic = if (sc.micMuted) 0f else s.micVolume / 100f

@@ -17,7 +17,8 @@ data class SceneSettings(
     val facecamSize: Int = 128,         // dp: 96 / 128 / 168
     val logoOn: Boolean = false,
     val logoCorner: Int = 1,            // 0 sol üst, 1 sağ üst, 2 sol alt, 3 sağ alt
-    val logoSize: Int = 18              // yayın genişliğinin yüzdesi: 10 / 18 / 28
+    val logoSize: Int = 18,             // yayın genişliğinin yüzdesi: 10 / 18 / 28
+    val fade: Boolean = true            // sahne geçişi: yumuşak (true) / kes (false)
 ) {
     fun save(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -33,6 +34,7 @@ data class SceneSettings(
             .putBoolean("logo_on", logoOn)
             .putInt("logo_corner", logoCorner)
             .putInt("logo_size", logoSize)
+            .putBoolean("fade", fade)
             .apply()
     }
 
@@ -57,7 +59,8 @@ data class SceneSettings(
                 facecamSize = p.getInt("facecam_size", d.facecamSize),
                 logoOn = p.getBoolean("logo_on", d.logoOn),
                 logoCorner = p.getInt("logo_corner", d.logoCorner),
-                logoSize = p.getInt("logo_size", d.logoSize)
+                logoSize = p.getInt("logo_size", d.logoSize),
+                fade = p.getBoolean("fade", d.fade)
             )
         }
     }

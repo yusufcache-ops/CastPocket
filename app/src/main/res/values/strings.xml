@@ -134,6 +134,9 @@
     <string name="q_high">Yüksek 1080p</string>
     <string name="label_server_hint_adv">Ses seviyeleri "Sahne ve Ses" ekranında.</string>
     <string name="label_facecam">Yüz kamerası</string>
+    <string name="label_transition">Geçiş</string>
+    <string name="transition_fade">Yumuşak</string>
+    <string name="transition_cut">Kes</string>
     <string name="label_logo">Logo / resim</string>
     <string name="logo_pick">Galeriden resim seç</string>
     <string name="logo_change">Resmi değiştir</string>
