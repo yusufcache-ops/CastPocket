@@ -136,7 +136,7 @@ class StreamService : Service(), ConnectChecker {
         micInFgs = audioMode != AudioMode.INTERNAL
         startFg(withCamera = facecamAllowed(SceneSettings.load(this)))
 
-        recordOnly = intent.getBooleanExtra(EXTRA_RECORD_ONLY, false)
+        recordOnly = intent?.getBooleanExtra(EXTRA_RECORD_ONLY, false) ?: false
         try {
             startStreaming(resultCode, data, settings, audioMode)
         } catch (e: Exception) {
