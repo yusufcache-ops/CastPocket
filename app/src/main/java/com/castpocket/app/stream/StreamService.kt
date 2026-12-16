@@ -178,8 +178,8 @@ class StreamService : Service(), ConnectChecker {
     }
 
     // --- ConnectChecker (RootEncoder bağlantı olayları) ---
-    override fun onConnectionStarted(url: String) = publish(StreamState.Connecting)
-    override fun onConnectionSuccess() = publish(StreamState.Live(System.currentTimeMillis(), 0))
+    override fun onConnectionStarted(url: String) { publish(StreamState.Connecting) }
+    override fun onConnectionSuccess() { publish(StreamState.Live(System.currentTimeMillis(), 0)) }
     override fun onNewBitrate(bitrate: Long) {
         val cur = state
         if (cur is StreamState.Live) publish(cur.copy(bitrate = bitrate))

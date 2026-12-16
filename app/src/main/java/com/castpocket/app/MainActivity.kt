@@ -270,16 +270,6 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
-    override fun onResume() {
-        super.onResume()
-        updateUiForPermissions()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        if (mic.isRunning) mic.stop()
-    }
-
     private companion object {
         const val TAG = "CastPocket"
     }
