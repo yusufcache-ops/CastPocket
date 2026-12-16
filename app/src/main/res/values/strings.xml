@@ -10,10 +10,10 @@
     <string name="open_settings">Ayarları aç</string>
     <string name="camera_error">Kamera açılamadı</string>
     <string name="update_title">Yeni sürüm: %1$s</string>
-    <string name="update_message">CastPocket'in yeni sürümü hazır. Şimdi indirip kurulsun mu?</string>
+    <string name="update_message">CastPocket\'in yeni sürümü hazır. Şimdi indirip kurulsun mu?</string>
     <string name="update_now">Güncelle</string>
     <string name="update_later">Sonra</string>
     <string name="update_downloading">Güncelleme indiriliyor… %1$d%%</string>
     <string name="update_failed">Güncelleme kurulamadı</string>
-    <string name="update_allow_install">Güncellemeyi kurmak için CastPocket'e "bilinmeyen uygulamaları yükleme" izni ver, sonra tekrar dene.</string>
+    <string name="update_allow_install">Güncellemeyi kurmak için CastPocket\'e \"bilinmeyen uygulamaları yükleme\" izni ver, sonra tekrar dene.</string>
 </resources>
