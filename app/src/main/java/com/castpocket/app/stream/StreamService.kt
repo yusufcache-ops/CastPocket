@@ -146,10 +146,10 @@ class StreamService : Service(), ConnectChecker {
             android.content.pm.PackageManager.PERMISSION_GRANTED
         val audioMode = if (micAllowed) settings.audio else AudioMode.INTERNAL
 
+        recordOnly = intent?.getBooleanExtra(EXTRA_RECORD_ONLY, false) ?: false
         micInFgs = audioMode != AudioMode.INTERNAL
         startFg(withCamera = facecamAllowed(SceneSettings.load(this)))
 
-        recordOnly = intent?.getBooleanExtra(EXTRA_RECORD_ONLY, false) ?: false
         try {
             startStreaming(resultCode, data, settings, audioMode)
         } catch (e: Exception) {
@@ -501,11 +501,11 @@ class StreamService : Service(), ConnectChecker {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle(getString(R.string.notif_title))
-            .setContentText(getString(R.string.notif_text))
+            .setContentTitle(getString(if (recordOnly) R.string.notif_title_rec else R.string.notif_title))
+            .setContentText(getString(if (recordOnly) R.string.notif_text_rec else R.string.notif_text))
             .setOngoing(true)
             .setContentIntent(open)
-            .addAction(0, getString(R.string.stop_stream), stop)
+            .addAction(0, getString(if (recordOnly) R.string.record_stop_plain else R.string.stop_stream), stop)
             .build()
     }
 

@@ -69,6 +69,9 @@
     <string name="notif_channel">Yayın</string>
     <string name="notif_title">CastPocket yayında</string>
     <string name="notif_text">Ekranın canlı yayınlanıyor</string>
+    <string name="notif_title_rec">CastPocket kaydediyor</string>
+    <string name="notif_text_rec">Ekranın kaydediliyor</string>
+    <string name="record_stop_plain">Kaydı durdur</string>
 
     <string name="update_allow_install">Güncellemeyi kurmak için CastPocket\'e \"bilinmeyen uygulamaları yükleme\" izni ver, sonra tekrar dene.</string>
     <string name="reset_defaults">Varsayılan</string>
