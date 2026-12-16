@@ -65,6 +65,14 @@ class HomeFragment : Fragment() {
         binding.updateButton.setOnClickListener { startUpdate() }
         binding.streamButton.setOnClickListener { toggleStream() }
         binding.recordButton.setOnClickListener { toggleRecord() }
+        binding.previewView.surfaceTextureListener = object : android.view.TextureView.SurfaceTextureListener {
+            override fun onSurfaceTextureAvailable(st: android.graphics.SurfaceTexture, w: Int, h: Int) { syncPreview() }
+            override fun onSurfaceTextureSizeChanged(st: android.graphics.SurfaceTexture, w: Int, h: Int) { syncPreview() }
+            override fun onSurfaceTextureDestroyed(st: android.graphics.SurfaceTexture): Boolean {
+                StreamService.detachPreview(); previewOn = false; previewSize = 0 to 0; return true
+            }
+            override fun onSurfaceTextureUpdated(st: android.graphics.SurfaceTexture) {}
+        }
     }
 
     override fun onStart() {
@@ -79,8 +87,14 @@ class HomeFragment : Fragment() {
     }
 
     // Sayfalar arası kaydırmada onStart çağrılmaz; ayarlar değiştiyse özeti tazele.
+    override fun onPause() {
+        super.onPause()
+        if (previewOn) { StreamService.detachPreview(); previewOn = false; previewSize = 0 to 0 }
+    }
+
     override fun onResume() {
         super.onResume()
+        binding.root.post { syncPreview() }
         settings = StreamSettings.load(ctx)
         showSummary()
     }
@@ -218,6 +232,7 @@ class HomeFragment : Fragment() {
             else -> binding.statusText.setText(textRes)
         }
 
+        binding.root.post { syncPreview() }
         if (state is StreamState.Live) {
             val tick = object : Runnable {
                 override fun run() {
@@ -232,6 +247,38 @@ class HomeFragment : Fragment() {
             binding.timeValue.text = "00:00"
             binding.bitrateValue.text = settings.videoKbps.toString()
         }
+    }
+
+    /** Yayın (veya kayıt) sürerken önizleme kartını gösterir ve görüntüyü bağlar. */
+    private var previewOn = false
+    private var previewSize = 0 to 0
+    private fun syncPreview() {
+        val live = StreamService.state is StreamState.Live && isResumed
+        binding.previewCard.visibility = if (live) View.VISIBLE else View.GONE
+        if (!live) {
+            if (previewOn) { StreamService.detachPreview(); previewOn = false; previewSize = 0 to 0 }
+            return
+        }
+        // Kartı yayın oranına göre boyutlandır (dikeyde en fazla 360dp).
+        val (ow, oh) = StreamService.outputSize
+        val tv = binding.previewView
+        if (ow > 0 && oh > 0 && binding.previewFrame.width > 0) {
+            val maxH = (360 * resources.displayMetrics.density).toInt()
+            var w = binding.previewFrame.width
+            var h = w * oh / ow
+            if (h > maxH) { h = maxH; w = h * ow / oh }
+            val lp = tv.layoutParams as android.widget.FrameLayout.LayoutParams
+            if (lp.width != w || lp.height != h) {
+                lp.width = w; lp.height = h; tv.layoutParams = lp
+                binding.previewFrame.layoutParams = binding.previewFrame.layoutParams.apply { height = h }
+                return // boyut değişince yüzey yeniden bildirir
+            }
+        }
+        val st = tv.surfaceTexture ?: return
+        if (previewOn && previewSize == tv.width to tv.height) return
+        StreamService.attachPreview(st, tv.width, tv.height)
+        previewOn = true
+        previewSize = tv.width to tv.height
     }
 
     private fun has(p: String) =

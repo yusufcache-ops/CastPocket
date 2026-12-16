@@ -1,1 +1,1 @@
-• Görüntü filtreleri: Sahne ve Ses > Görüntü filtresi (S/B, Sepya, Canlı, Keskin). Yazı ve logo filtreden etkilenmez.
+• Önizleme: Yayın veya kayıt sırasında ana sayfada izleyicilerin gördüğü görüntü (yazı, logo, filtreyle birlikte) gösteriliyor.

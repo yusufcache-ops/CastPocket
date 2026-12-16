@@ -81,6 +81,16 @@ class StreamService : Service(), ConnectChecker {
             listener?.invoke(s)
         }
 
+        /** Çıkış görüntüsü boyutu (önizleme oranı için); yayın yoksa 0. */
+        val outputSize: Pair<Int, Int> get() = instance?.let { it.streamW to it.streamH } ?: (0 to 0)
+
+        /** Uygulama içi önizleme: yayının işlenmiş görüntüsünü bu yüzeye çizer. */
+        fun attachPreview(st: android.graphics.SurfaceTexture, w: Int, h: Int) {
+            main.post { instance?.startPreviewOn(st, w, h) }
+        }
+
+        fun detachPreview() { main.post { instance?.stopPreviewSafe() } }
+
         /** Yayında kaydı açar/kapatır. */
         fun toggleRecord() { main.post { instance?.toggleRecording() } }
 
@@ -374,6 +384,19 @@ class StreamService : Service(), ConnectChecker {
         }
     }
 
+    // --- Önizleme ---
+
+    private fun startPreviewOn(st: android.graphics.SurfaceTexture, w: Int, h: Int) {
+        val gs = stream ?: return
+        if (gs.isOnPreview) gs.stopPreview()
+        runCatching { gs.startPreview(st, w, h) }.onFailure { Log.w(TAG, "önizleme açılamadı", it) }
+    }
+
+    private fun stopPreviewSafe() {
+        val gs = stream ?: return
+        if (gs.isOnPreview) runCatching { gs.stopPreview() }
+    }
+
     // --- Yerel kayıt ---
 
     private fun startRecording(): Boolean {
@@ -416,6 +439,7 @@ class StreamService : Service(), ConnectChecker {
     }
 
     private fun stopEverything(keepError: Boolean = false) {
+        stopPreviewSafe()
         stopRecording()
         facecam?.hide()
         facecam = null

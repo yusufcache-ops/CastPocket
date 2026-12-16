@@ -43,6 +43,7 @@
 
     <string name="start_stream">Yayına Başla</string>
     <string name="record_start">● Kaydet</string>
+    <string name="preview_title">Önizleme · izleyicilerin gördüğü</string>
     <string name="record_stop">■ Kaydı durdur</string>
     <string name="status_recording">Ekran kaydediliyor</string>
     <string name="status_live_rec">Yayında · kaydediliyor</string>
