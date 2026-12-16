@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.Preview
@@ -20,6 +21,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.castpocket.app.databinding.ActivityMainBinding
+import com.castpocket.app.update.AppUpdater
+import com.castpocket.app.update.UpdateInfo
 
 class MainActivity : AppCompatActivity() {
 
@@ -56,6 +59,56 @@ class MainActivity : AppCompatActivity() {
         if (!hasPermission(Manifest.permission.CAMERA)) {
             permissionLauncher.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO))
         }
+        if (savedInstanceState == null) checkForUpdate()
+    }
+
+    // --- Uygulama içi güncelleme ---
+
+    private fun checkForUpdate() {
+        Thread {
+            val info = runCatching { AppUpdater.checkForUpdate() }
+                .onFailure { Log.w(TAG, "Güncelleme kontrolü başarısız", it) }
+                .getOrNull() ?: return@Thread
+            runOnUiThread { if (!isFinishing) showUpdateDialog(info) }
+        }.start()
+    }
+
+    private fun showUpdateDialog(info: UpdateInfo) {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.update_title, info.versionName))
+            .setMessage(info.notes.ifBlank { getString(R.string.update_message) })
+            .setPositiveButton(R.string.update_now) { _, _ -> startUpdate(info) }
+            .setNegativeButton(R.string.update_later, null)
+            .show()
+    }
+
+    private fun startUpdate(info: UpdateInfo) {
+        if (!packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(this, R.string.update_allow_install, Toast.LENGTH_LONG).show()
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+            )
+            return
+        }
+        val toast = Toast.makeText(this, getString(R.string.update_downloading, 0), Toast.LENGTH_SHORT)
+        toast.show()
+        Thread {
+            try {
+                var last = -10
+                val apk = AppUpdater.download(this, info) { p ->
+                    if (p - last >= 10) {
+                        last = p
+                        runOnUiThread {
+                            Toast.makeText(this, getString(R.string.update_downloading, p), Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+                AppUpdater.install(this, apk)
+            } catch (e: Exception) {
+                Log.e(TAG, "Güncelleme başarısız", e)
+                runOnUiThread { Toast.makeText(this, R.string.update_failed, Toast.LENGTH_LONG).show() }
+            }
+        }.start()
     }
 
     override fun onResume() {

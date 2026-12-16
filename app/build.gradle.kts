@@ -2,6 +2,11 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+// CI her derlemede sürüm numarasını artırır (GitHub Actions run numarası).
+val buildNumber = (System.getenv("CP_BUILD_NUMBER") ?: "1").toInt()
+// Güncellemelerin indirileceği public GitHub deposu ("sahip/depo").
+val updateRepo = (project.findProperty("cp.updateRepo") as String?) ?: "yusufcache-ops/CastPocket"
+
 android {
     namespace = "com.castpocket.app"
     compileSdk = 37
@@ -10,13 +15,30 @@ android {
         applicationId = "com.castpocket.app"
         minSdk = 29      // Android 10
         targetSdk = 37   // Android 17
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = buildNumber
+        versionName = "0.1.$buildNumber"
+        buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
+    }
+
+    // Güncellemenin kurulabilmesi için her sürüm aynı anahtarla imzalanmalı.
+    // Anahtar CI'da GitHub secret'tan gelir; yoksa (yerel derleme) debug anahtarı kullanılır.
+    val keystorePath = System.getenv("CP_KEYSTORE_PATH")
+    signingConfigs {
+        if (keystorePath != null) {
+            create("castpocket") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("CP_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("CP_KEY_ALIAS")
+                keyPassword = System.getenv("CP_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = if (keystorePath != null) signingConfigs.getByName("castpocket")
+                            else signingConfigs.getByName("debug")
         }
     }
 
@@ -27,6 +49,7 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 

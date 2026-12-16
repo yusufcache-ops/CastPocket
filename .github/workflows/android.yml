@@ -11,33 +11,64 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      CP_BUILD_NUMBER: ${{ github.run_number }}
+      HAS_KEY: ${{ secrets.CP_KEYSTORE_B64 != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      # Runner imajında Android SDK hazır geliyor; sadece platform 37'yi garantiye al.
+      # Runner imajında Android SDK hazır geliyor; eksik platformu AGP kendisi indirir.
       - name: Accept SDK licenses
         run: |
           SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | sort -V | tail -1)/sdkmanager
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" --list 2>/dev/null | grep -E "platforms;android-3[6-9]" || true
-          # Eksik platformu AGP derleme sırasında kendisi indirir (lisanslar kabul edildi).
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      # Sabit imza anahtarı (GitHub secret). Yoksa debug anahtarıyla imzalanır ve güncelleme yayınlanmaz.
+      - name: Restore signing key
+        if: env.HAS_KEY == 'true'
+        env:
+          KS_B64: ${{ secrets.CP_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.CP_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/castpocket.jks"
+          {
+            echo "CP_KEYSTORE_PATH=$RUNNER_TEMP/castpocket.jks"
+            echo "CP_KEYSTORE_PASSWORD=$KS_PW"
+            echo "CP_KEY_PASSWORD=$KS_PW"
+            echo "CP_KEY_ALIAS=castpocket"
+          } >> "$GITHUB_ENV"
+
+      - name: Build APK
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk "CastPocket-0.1.${CP_BUILD_NUMBER}.apk"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: castpocket-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-      # APK'yı "dev-latest" ön sürümüne de koy (kolay indirme için).
-      - name: Publish dev APK as prerelease
-        if: github.event_name == 'push'
+          name: castpocket-apk
+          path: CastPocket-*.apk
+
+      # Uygulama içi güncelleme bu sürümleri okur (etiket: build-<sürüm kodu>).
+      - name: Publish update release
+        if: github.event_name == 'push' && env.HAS_KEY == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk CastPocket-debug.apk
+          gh release create "build-${CP_BUILD_NUMBER}" CastPocket-*.apk --latest \
+            --title "CastPocket 0.1.${CP_BUILD_NUMBER}" \
+            --notes "$(git log -1 --pretty=%s)" --target "${GITHUB_SHA}"
+
+      # İmza anahtarı yokken test APK'sı (güncelleme sistemiyle uyumsuz).
+      - name: Publish unsigned dev APK
+        if: github.event_name == 'push' && env.HAS_KEY != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           gh release delete dev-latest --yes --cleanup-tag || true
-          gh release create dev-latest CastPocket-debug.apk --prerelease \
-            --title "CastPocket geliştirme sürümü" \
-            --notes "Otomatik debug APK. Commit: ${GITHUB_SHA}" --target "${GITHUB_SHA}"
+          gh release create dev-latest CastPocket-*.apk --prerelease \
+            --title "CastPocket geliştirme sürümü (test anahtarı)" \
+            --notes "İmza anahtarı henüz eklenmedi. Commit: ${GITHUB_SHA}" --target "${GITHUB_SHA}"
