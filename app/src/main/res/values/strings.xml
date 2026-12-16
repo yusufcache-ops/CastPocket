@@ -75,6 +75,8 @@
     <string name="copy_log">Hata günlüğünü kopyala</string>
     <string name="copy_log_done">Günlük kopyalandı. Sohbete yapıştırıp gönder.</string>
     <string name="copy_log_fail">Günlük alınamadı.</string>
+    <string name="clear_log">Hata günlüğünü temizle</string>
+    <string name="clear_log_done">Günlük temizlendi.</string>
     <string name="label_resolution">Çözünürlük</string>
     <string name="label_fps">Kare hızı (fps)</string>
     <string name="label_video_bitrate">Görüntü bit hızı: %1$d kbps</string>

@@ -36,11 +36,23 @@ object Background {
 
     /** Uygulamanın kendi son günlük satırlarını panoya kopyalar. */
     fun copyLog(context: Context): Boolean = runCatching {
-        val p = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "time", "-t", "600"))
+        // Temizlendiyse sadece o andan sonraki satırlar.
+        val since = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("log_since", null)
+        val args = if (since != null) arrayOf("logcat", "-d", "-v", "time", "-T", since)
+        else arrayOf("logcat", "-d", "-v", "time", "-t", "600")
+        val p = Runtime.getRuntime().exec(args)
         val text = p.inputStream.bufferedReader().readText()
         val header = "CastPocket ${BuildConfig.VERSION_NAME} / Android ${android.os.Build.VERSION.RELEASE} / ${android.os.Build.MODEL}\n"
         context.getSystemService(ClipboardManager::class.java)
             .setPrimaryClip(ClipData.newPlainText("CastPocket log", header + text))
         true
     }.getOrDefault(false)
+
+    /** Günlüğü temizler: sistem tamponunu siler, olmazsa bu andan öncesini gizler. */
+    fun clearLog(context: Context) {
+        runCatching { Runtime.getRuntime().exec(arrayOf("logcat", "-c")).waitFor() }
+        val now = java.text.SimpleDateFormat("MM-dd HH:mm:ss.SSS", java.util.Locale.US).format(java.util.Date())
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("log_since", now).apply()
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", ""))
+    }
 }

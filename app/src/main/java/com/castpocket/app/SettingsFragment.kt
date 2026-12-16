@@ -182,6 +182,14 @@ class SettingsFragment : FormFragment() {
             }
         }
         app.addView(logButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+        val clearButton = android.widget.Button(ctx, null, 0, R.style.CastPocket_PrimaryButton).apply {
+            setText(R.string.clear_log)
+            setOnClickListener {
+                Background.clearLog(ctx)
+                android.widget.Toast.makeText(ctx, R.string.clear_log_done, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+        app.addView(clearButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
     }
 
     // --- Güncelleme (Uygulama bölümü) ---
